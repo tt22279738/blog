@@ -10,6 +10,10 @@
 - `content/templates/`、`content/private/`、`content/.obsidian/` 不會發布。
 - `content/log.md` 是整理紀錄，每次整理在最上方加一筆。
 
+## Tiffany 上傳的課堂筆記（例如網路概論）
+
+Tiffany 直接丟上來的 md 筆記：**整份原樣放進指定分類資料夾，不拆成概念頁、不加 `[[連結]]`、不改 frontmatter 以外的任何內容**。下面的「整理」流程只用於她明確說「整理文章」的文章。
+
 ## 「整理」流程
 
 Tiffany 說「整理」或「整理文章」時，對 `content/文章/` 中新增或修改過的文章（可用 `git status` 判斷）：
