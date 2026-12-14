@@ -4,10 +4,8 @@ title: 整理紀錄
 
 ## 2026-12-14
 
+- 刪除文章「部落格開張」；概念頁（Obsidian、Quartz、Git、GitHub Actions、GitHub Pages）合併成一份筆記 [[部落格架設觀念整理]]，放在新分類「blog架設觀念」。
 - 新增分類「網路概論」與筆記 [[Introduction]]（原樣貼上）。
-
+- 新增文章 [[2026-12-14 Git 使用指令與概念|Git 使用指令與概念]]。
 - 新增分類「DevOps 學習」與文章 [[2026-12-14 用 Obsidian + Quartz + GitHub Pages 架部落格|用 Obsidian + Quartz + GitHub Pages 架部落格]]。
-- 新增概念頁：[[Git]]、[[GitHub Actions]]。標籤：#DevOps、#CI-CD
-- 建立部落格。新增文章 [[2026-12-14 部落格開張|部落格開張]]。
-- 新增概念頁：[[Obsidian]]、[[Quartz]]、[[GitHub Pages]]。
-- 標籤：#雜記、#工具
+- 建立部落格。

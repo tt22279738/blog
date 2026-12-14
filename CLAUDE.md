@@ -6,7 +6,8 @@
 
 - `content/` 是 Obsidian vault，也是 Quartz 的內容資料夾。
 - `content/文章/` 是 Tiffany 寫的文章，檔名 `YYYY-MM-DD 標題.md`。**文章正文是 Tiffany 的文字：不要改寫、潤飾或刪減。** 只能修改 frontmatter，以及把正文中已出現的詞語加上 `[[連結]]`。
-- `content/概念/` 是 Claude 維護的概念頁（wiki），一個概念一頁，檔名就是概念名稱。
+- 分類就是 `content/文章/` 底下的子資料夾（目前有 `DevOps 學習`、`網路概論`、`blog架設觀念`），每個分類有 `index.md`。
+- **不要建立一個概念一頁的概念頁。** Tiffany 偏好把觀念整理成一份完整筆記（例如 `blog架設觀念/部落格架設觀念整理.md`），新觀念加在那份筆記裡的新段落。
 - `content/templates/`、`content/private/`、`content/.obsidian/` 不會發布。
 - `content/log.md` 是整理紀錄，每次整理在最上方加一筆。
 
@@ -20,10 +21,9 @@ Tiffany 說「整理」或「整理文章」時，對 `content/文章/` 中新�
 
 1. **Frontmatter**：補上 `title`、`date`（YYYY-MM-DD）、`description`（一句話摘要）、`tags`。保留 `draft: true`，除非 Tiffany 說要發布。
 2. **標籤**：優先沿用已存在的標籤（先列出所有文章的 tags），避免同義重複（例如「網路」和「網絡」只留一個）。每篇 2 到 5 個。標籤可用階層：`網路/路由`。
-3. **概念頁**：找出文章中重要的技術概念（例如 VLAN、OSPF、Docker）。已有概念頁就更新它，在「出現在」列出這篇文章；沒有就用 `templates/概念模板.md` 的格式新增。概念頁內容要簡短、正確，並連到相關概念。
-4. **連結**：在文章正文中，把每個概念第一次出現的地方改成 `[[概念名]]`（不改其他文字）。相關文章之間互相連結。
-5. **紀錄**：在 `content/log.md` 加一筆：日期、處理了哪些文章、新增或更新了哪些概念頁與標籤。
-6. 跑 `npx quartz build` 確認沒有錯誤，再向 Tiffany 報告改了什麼，等她審查。
+3. **連結**：相關文章之間互相連結（例如在文末加「延伸閱讀」），不改正文文字。
+4. **紀錄**：在 `content/log.md` 加一筆：日期、處理了哪些文章、用了哪些標籤。
+5. 跑 `npx quartz build` 確認沒有錯誤，再向 Tiffany 報告改了什麼，等她審查。
 
 ## 發布
 

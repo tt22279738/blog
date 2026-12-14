@@ -6,7 +6,7 @@
 
 1. **寫**：用 Obsidian 開啟 vault 資料夾 `content`（Obsidian →「開啟資料夾作為 vault」→ 選 `C:\Users\TMP-214\Desktop\devops\content`）。
    新文章：在 `文章` 資料夾新增筆記，按 `Ctrl+P` →「範本：插入範本」→「文章模板」。檔名用 `2026-12-15 標題`。
-2. **整理**：在這個資料夾開 Claude Code，說「整理文章」。Claude 會依照 `CLAUDE.md` 補標籤、建立概念頁、加上 `[[連結]]`，不會改你的正文。
+2. **整理**：在這個資料夾開 Claude Code，說「整理文章」。Claude 會依照 `CLAUDE.md` 補標籤、加上文章之間的連結，不會改你的正文。
 3. **審查**：在本地預覽網站：
 
    ```powershell
@@ -35,7 +35,6 @@
 ## 資料夾
 
 - `content/文章/`：你的文章
-- `content/概念/`：知識概念頁（由 Claude 維護）
 - `content/templates/`：Obsidian 範本（不發布）
 - `content/private/`：私人筆記（不發布）
 - `quartz.config.yaml`：網站設定（標題、網址、顏色、外掛）
