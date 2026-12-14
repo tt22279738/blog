@@ -10,16 +10,54 @@ description: 這個部落格的寫作與發布流程：Obsidian 寫作、Claude 
 
 這個部落格本身就是一個小型的 DevOps 實作：文章寫在本地，推送到 [[Git]] 儲存庫後，由 [[GitHub Actions]] 自動建置並部署。我只需要專心寫文章。
 
-## 流程圖
+## 課程主題
+
+這篇是 DevOps 課程的第一個主題，整個系列分成三部分：
+
+1. **主題一：框架**：整個部落格的架構（本篇）
+2. **主題二：Git 使用指令與概念**
+3. **主題三：多人協作**
+
+## 架構圖
+
+課堂白板上的架構，分成「本地端」和「GitHub」兩邊：
+
+```mermaid
+flowchart TB
+    subgraph local["💻 本地端"]
+        direction LR
+        P(["🧑 人"]) -->|寫文章| O["📝 Obsidian<br/>Markdown 筆記"]
+        O --> W(("🤖 LLM Wiki<br/>AI 處理"))
+        W --> T["整理文章<br/>標籤・分類・引用"]
+    end
+    subgraph gh["☁️ GitHub"]
+        direction LR
+        R[("儲存區 Repository<br/>版控")]
+        Q["⚙️ Quartz 引擎<br/>Markdown 轉成 HTML"]
+        G["🌐 GitHub Pages<br/>網頁"]
+    end
+    T -->|git push| R
+    R -->|GitHub Actions| Q
+    Q --> G
+```
+
+- **人**：只負責寫文章。
+- **Obsidian（本地端）**：寫作工具，文章存成 Markdown 檔。
+- **LLM Wiki（AI 處理）**：AI 幫文章加上標籤、分類，並建立文章與概念之間的引用（雙向連結）。
+- **儲存區 Repository（版控）**：用 [[Git]] 把本地檔案推送到 GitHub，每次修改都有版本紀錄。
+- **Quartz（轉換引擎）**：把 Markdown 轉成 HTML 網頁。
+- **GitHub Pages（網頁）**：把轉好的網頁公開在網路上。
+
+## 實際操作流程
 
 ```mermaid
 flowchart TD
-    A["✍️ 在 Obsidian 寫文章<br/>content/文章/"] --> B["🤖 跟 Claude 說「整理文章」<br/>補標籤、概念頁、雙向連結"]
+    A["✍️ 在 Obsidian 寫文章"] --> B["🤖 AI 整理<br/>標籤、分類、引用"]
     B --> C["👀 本地預覽審查<br/>localhost:8080"]
     C -->|需要修改| A
-    C -->|沒問題| D["🚀 說「發布」<br/>Claude commit + push"]
-    D --> E["⚙️ GitHub Actions<br/>Quartz 建置 HTML"]
-    E --> F["🌐 GitHub Pages 上線<br/>tt22279738.github.io/blog"]
+    C -->|沒問題| D["🚀 git push 到 Repository"]
+    D --> E["⚙️ GitHub Actions 用 Quartz 轉成 HTML"]
+    E --> F["🌐 GitHub Pages 上線"]
 ```
 
 ## 每個步驟在做什麼
