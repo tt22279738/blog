@@ -83,13 +83,13 @@ aside.left .toc ul.toc-content > li > a {
   display: block; position: relative;
   padding: 0.28rem 0.5rem 0.28rem 0.8rem; margin-left: -2px;
   border-left: 2px solid transparent; border-radius: 0 6px 6px 0;
-  font-size: 0.85rem; line-height: 1.4; color: var(--gray); opacity: 1 !important;
+  font-size: 0.95rem; line-height: 1.45; color: var(--gray); opacity: 1 !important;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 aside.left .toc ul.toc-content > li.depth-0 > a { font-weight: 600; color: var(--darkgray); }
 aside.left .toc ul.toc-content > li.depth-1 > a { padding-left: 1.3rem; }
-aside.left .toc ul.toc-content > li.depth-2 > a { padding-left: 2.1rem; font-size: 0.8rem; }
-aside.left .toc ul.toc-content > li.depth-3 > a { padding-left: 2.9rem; font-size: 0.8rem; }
+aside.left .toc ul.toc-content > li.depth-2 > a { padding-left: 2.1rem; font-size: 0.88rem; }
+aside.left .toc ul.toc-content > li.depth-3 > a { padding-left: 2.9rem; font-size: 0.88rem; }
 aside.left .toc ul.toc-content > li > a:hover {
   color: var(--text-accent); background: color-mix(in srgb, var(--text-accent) 10%, transparent);
 }
@@ -641,6 +641,73 @@ aside.left .toc { background: none !important; border: none !important; padding:
 html body .explorer .explorer-content .folder-outer, html body .explorer .explorer-content .folder-outer:not(.open) { display: grid !important; }
 html body .explorer .explorer-content .folder-outer > ul { opacity: 1; transition: opacity 0.25s ease, transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
 html body .explorer .explorer-content .folder-outer:not(.open) > ul { opacity: 0; transform: translateY(-6px); }
+/* ===== 手機、平板排版 ===== */
+@media (max-width: 800px) {
+  /* 右上角工具列：搜尋只留放大鏡，圖示間距縮小，全部擠得進一行 */
+  aside .flex-component:has(button.darkmode) { gap: 0.55rem !important; }
+  aside .flex-component:has(button.darkmode) > :first-child { margin-right: 0 !important; }
+  .search > .search-button { width: auto !important; min-width: 0 !important; padding: 0.35rem !important; border: none !important; background: none !important; }
+  .search > .search-button > p { display: none !important; }
+  .search > .search-button svg { width: 20px; height: 20px; }
+  h2.page-title { font-size: 1.2rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  /* 網格背景改成跟著捲動，手機上捲動和切換外觀比較不卡 */
+  body { background-attachment: scroll !important; }
+  /* 標籤那一行：太窄時標籤換到下一行靠左 */
+  .meta-row > .meta-tags { margin-left: 0; justify-content: flex-start; }
+  /* 文章內容：圖表、表格、程式碼可以左右滑，不撐破版面 */
+  article pre, article table, article .mermaid, article svg { max-width: 100%; }
+  article table { display: block; overflow-x: auto; }
+  article pre { overflow-x: auto; }
+  body[data-slug="index"] h1.article-title { font-size: 2.2rem !important; }
+}
+@media (max-width: 480px) {
+  .center { padding-left: 1rem !important; padding-right: 1rem !important; }
+  body[data-slug="index"] h1.article-title { font-size: 1.9rem !important; }
+  .timeline .tl-body { font-size: 0.9rem; }
+}
+/* 觸控裝置沒有滑鼠：切換外觀按鈕不做旋轉的 hover 效果，避免點完卡在轉一半 */
+@media (hover: none) {
+  aside .flex-component button.darkmode:hover svg, button.darkmode:hover svg { transform: none !important; }
+  :root[saved-theme="dark"] button.darkmode:hover .nightIcon, :root:not([saved-theme="dark"]) button.darkmode:hover .dayIcon { opacity: 1 !important; }
+  :root[saved-theme="dark"] button.darkmode:hover .dayIcon, :root:not([saved-theme="dark"]) button.darkmode:hover .nightIcon { opacity: 0 !important; }
+}
+/* 滑鼠游標的綠色亂碼雨：游標經過的地方掉下一串字元，往下掉並淡出 */
+.code-rain { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.code-rain > span {
+  position: absolute; top: 0; left: 0; pointer-events: none; user-select: none;
+  font-family: var(--codeFont), "IBM Plex Mono", monospace; font-size: 14px; font-weight: 600; line-height: 1;
+  color: var(--secondary); will-change: transform, opacity;
+  animation: code-fall var(--dur, 900ms) linear forwards;
+}
+.code-rain > span.head { --op: 0.45; color: color-mix(in srgb, var(--secondary) 70%, #fff); }
+:root[saved-theme="dark"] .code-rain > span { text-shadow: 0 0 3px color-mix(in srgb, var(--secondary) 40%, transparent); }
+@keyframes code-fall {
+  0% { opacity: var(--op, 0.3); translate: 0 0; }
+  100% { opacity: 0; translate: 0 var(--fall, 70px); }
+}
+@media (hover: none), (prefers-reduced-motion: reduce) { .code-rain { display: none; } }
+/* 左側欄是透明的一長條，會蓋住資料夾頁、標籤頁的文章列表：讓空白處點得穿，只有裡面的東西（標題、目錄、漢堡）可以點 */
+aside.left { pointer-events: none !important; }
+aside.left > *:not(.ham-backdrop) { pointer-events: auto; }
+html.ham-open aside.left > .ham-backdrop { pointer-events: auto !important; }
+/* HackMD 筆記裡拼錯的 <sytle> 區塊會被當成文字顯示：藏起來（不改原本的 md 檔） */
+article sytle { display: none !important; }
+/* 標籤：字放大、中文改用黑體（等寬字沒有中文，會退回細明體看不清楚），拿掉列表圓點 */
+a.tag-link {
+  font-family: "IBM Plex Mono", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif !important;
+  font-size: 0.9rem !important; font-weight: 600 !important;
+  padding: 0.22rem 0.7rem !important; letter-spacing: 0.02em;
+}
+ul.tags > li { list-style: none !important; }
+ul.tags > li::marker { content: none; }
+
+/* 文章列表右邊的標籤：橫著排、排滿才換行，字小一點 */
+ul.section-ul > li.section-li > .section > ul.tags {
+  display: flex !important; flex-wrap: wrap; gap: 0.3rem; align-content: flex-start;
+}
+ul.section-ul > li.section-li > .section > ul.tags > li { margin: 0 !important; }
+ul.section-ul > li.section-li > .section > ul.tags a.tag-link { font-size: 0.8rem !important; padding: 0.15rem 0.5rem !important; }
+
 /* 切換外觀的整頁轉場：關掉預設的淡入淡出，改由 JS 做上下刷過 */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 2; }
@@ -765,6 +832,57 @@ function propsArrow() {
   ind.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg>'
 }
 document.addEventListener("nav", propsArrow)
+// 滑鼠游標的綠色亂碼雨（只在有滑鼠的裝置、沒有開「減少動態效果」時）
+function codeRainSetup() {
+  if (window.__codeRain) return
+  window.__codeRain = true
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  const chars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEF<>/{}$#"
+  const box = document.createElement("div")
+  box.className = "code-rain"
+  box.setAttribute("aria-hidden", "true")
+  document.body.appendChild(box)
+  let lastT = 0, lastX = -99, lastY = -99
+  const drop = (x, y, head) => {
+    if (box.childElementCount > 70) box.firstElementChild.remove()
+    const s = document.createElement("span")
+    s.textContent = chars[Math.floor(Math.random() * chars.length)]
+    if (head) s.className = "head"
+    s.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)"
+    s.style.setProperty("--fall", Math.round(45 + Math.random() * 60) + "px")
+    s.style.setProperty("--dur", Math.round(650 + Math.random() * 500) + "ms")
+    s.addEventListener("animationend", () => s.remove())
+    box.appendChild(s)
+  }
+  document.addEventListener("mousemove", (e) => {
+    const now = performance.now()
+    const d = Math.hypot(e.clientX - lastX, e.clientY - lastY)
+    if (now - lastT < 75 || d < 24) return
+    lastT = now; lastX = e.clientX; lastY = e.clientY
+    const x = e.clientX + 8 + (Math.random() * 10 - 5), y = e.clientY + 10
+    drop(x, y, true)
+    // 偶爾在旁邊多掉一顆，看起來比較像一串雨
+    if (Math.random() < 0.15) setTimeout(() => drop(x, y + 14, false), 60)
+    idleStart()
+  }, { passive: true })
+  // 滑鼠停下來之後，原地繼續掉亂碼約 2.5 秒，越後面越稀疏
+  let moveAt = 0, idleTimer = 0
+  const idleStart = () => {
+    moveAt = performance.now()
+    if (idleTimer) return
+    idleTimer = setInterval(() => {
+      const t = performance.now() - moveAt
+      if (t < 120) return // 還在移動中，交給 mousemove
+      if (t > 2600 || document.hidden) { clearInterval(idleTimer); idleTimer = 0; return }
+      if (Math.random() > 1 - t / 3200) return
+      drop(lastX + 8 + (Math.random() * 16 - 8), lastY + 10, Math.random() < 0.5)
+    }, 110)
+  }
+  // 頁面切換時 body 內容會換掉，確保亂碼容器還在
+  document.addEventListener("nav", () => { if (!box.isConnected) document.body.appendChild(box) })
+}
+codeRainSetup()
 // 標籤放到日期那一行的右邊（從文章資訊裡複製出來）；目錄一律保持展開
 function metaTags() {
   const cm = document.querySelector(".center .content-meta")
@@ -901,6 +1019,28 @@ const explorerShort = {
   "OSI": [2, "OSI"],
   "Ethernet": [3, "Ethernet"],
   "IP,TCP,UDP": [4, "IP,TCP,UDP"],
+  "IOS 基本操作": [1, "IOS 基本操作"],
+  "Switch": [2, "Switch"],
+  "VLAN 與 Trunk": [3, "VLAN 與 Trunk"],
+  "路由基礎": [4, "路由基礎"],
+  "靜態路由": [4, "靜態路由"],
+  "OSPF": [5, "OSPF"],
+  "ACL": [6, "ACL"],
+  "NAT": [7, "NAT"],
+  "Wireshark 與封包擷取": [1, "Wireshark 與擷取"],
+  "封包過濾": [2, "封包過濾"],
+  "Ping 與 ARP": [3, "Ping 與 ARP"],
+  "DNS 與 UDP": [4, "DNS 與 UDP"],
+  "FTP 與 TCP": [5, "FTP 與 TCP"],
+  "HTTP": [6, "HTTP"],
+  "封包實作與發送": [7, "封包實作與發送"],
+}
+// 漢堡裡的分類：照第一次上課的日期排
+const folderOrder = {
+  "網路概論": 1, // 10/2
+  "網路封包分析實務": 2, // 10/8
+  "資安網路技術": 3, // 12/7
+  "DevOps 學習": 4, // 12/14
 }
 // HackMD 的 ++底線++ 語法 Quartz 不認得，顯示時換成底線（不改原本的 md 檔）
 function hackmdUnderline() {
@@ -942,11 +1082,23 @@ function explorerTidy() {
     a.parentElement.dataset.order = String(info[0])
     lists.add(a.parentElement.parentElement)
   })
+  // 分類資料夾照上課先後排（越早的課越上面）
+  root.querySelectorAll("li.nav-folder").forEach((li) => {
+    const t = li.querySelector(":scope > .nav-folder-title[data-path]")
+    if (!t) return
+    const n = folderOrder[t.getAttribute("data-path").split("/").pop()]
+    if (n === undefined) return
+    li.dataset.forder = String(n)
+    lists.add(li.parentElement)
+  })
   lists.forEach((ul) => {
     const items = [...ul.children].filter((li) => li.matches("li.tree-item"))
     const files = items.filter((li) => li.dataset.order).sort((x, y) => x.dataset.order - y.dataset.order)
     const others = items.filter((li) => !li.dataset.order)
-    const want = [...files, ...others.filter((li) => !li.classList.contains("nav-folder")), ...others.filter((li) => li.classList.contains("nav-folder"))]
+    const folders = others.filter((li) => li.classList.contains("nav-folder"))
+    const fo = (li) => (li.dataset.forder ? Number(li.dataset.forder) : 999)
+    folders.sort((x, y) => fo(x) - fo(y))
+    const want = [...files, ...others.filter((li) => !li.classList.contains("nav-folder")), ...folders]
     if (want.every((li, i) => items[i] === li)) return
     want.forEach((li) => ul.appendChild(li))
   })
@@ -960,7 +1112,7 @@ function explorerWatch() {
   explorerObserver = new MutationObserver(() => explorerTidy())
   explorerObserver.observe(root, { childList: true, subtree: true })
 }
-document.addEventListener("nav", () => { homeChips(); homeTimeline(); recentExcerpts(); explorerWatch(); hackmdUnderline() })
+document.addEventListener("nav", () => { homeTimeline(); recentExcerpts(); explorerWatch(); hackmdUnderline() })
 
 function graphSetup() {
   graphClose()
@@ -991,6 +1143,8 @@ let themeWipeBusy = false
 document.addEventListener("click", (e) => {
   const btn = e.target && e.target.closest ? e.target.closest("button.darkmode") : null
   if (!btn || themeWipeBusy || !document.startViewTransition) return
+  // 手機、平板（觸控或窄螢幕）直接切換，不做整頁刷過的動畫，避免卡頓
+  if (window.matchMedia("(hover: none), (max-width: 800px)").matches) return
   e.stopImmediatePropagation()
   e.preventDefault()
   const toDark = document.documentElement.getAttribute("saved-theme") !== "dark"
