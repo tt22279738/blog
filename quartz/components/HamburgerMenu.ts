@@ -21,6 +21,9 @@ html.ham-open .ham-btn span:nth-child(3) { transform: translateY(-7px) rotate(-4
 
 /* 打開抽屜時，漢堡按鈕和網站標題這一列留在抽屜上方，不會被蓋住 */
 h2.page-title { display: flex; align-items: center; gap: 0.75rem; position: relative; z-index: 1001; }
+/* 網站標題不換行，手機上縮小一點，展開漢堡時才會跟 X 一起完整留在抽屜上方 */
+h2.page-title > a { white-space: nowrap; }
+@media (max-width: 800px) { h2.page-title { font-size: 1.35rem !important; } }
 
 .ham-backdrop {
   position: fixed; inset: 0; z-index: 999;
@@ -90,7 +93,7 @@ aside.left .toc ul.toc-content > li > a:hover {
 }
 aside.left .toc ul.toc-content > li > a.in-view {
   color: var(--text-accent); border-left-color: var(--text-accent);
-  background: color-mix(in srgb, var(--text-accent) 8%, transparent);
+  background: color-mix(in srgb, var(--text-accent) 8%, transparent) !important;
 }
 
 /* 寬螢幕時，中間閱讀區往下移，讓頂端留給標題列與搜尋列，文章標題和「關係圖譜」對齊 */
@@ -420,6 +423,105 @@ a.tag-link { display: inline-block; }
 .recent-notes li.recent-li:active { transform: scale(0.99); }
 .explorer-content a:active, .explorer-content button:active { opacity: 0.6; }
 
+/* ===== 部落格風格 ===== */
+/* 閱讀排版：行距放寬、段落間距大一點，標題用襯線字 */
+.center article .markdown-preview-view p, .center article li { line-height: 1.9; }
+.center article .markdown-preview-view p { margin: 0.9rem 0; }
+.center article h2, .center article h3 { font-family: var(--headerFont); letter-spacing: 0.02em; }
+h1.article-title { font-family: var(--headerFont); font-size: 2.4rem !important; line-height: 1.35; }
+.center .content-meta { display: flex; align-items: center; gap: 0.4rem; padding-bottom: 1.1rem; margin-bottom: 1.4rem !important; border-bottom: 1px dashed var(--lightgray); }
+.center .content-meta::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--text-accent); opacity: 0.8; }
+
+/* 首頁：大標題 + 簡介 + 分類膠囊按鈕 */
+body[data-slug="index"] h1.article-title {
+  font-size: 3rem !important; margin: 0.5rem 0 0.3rem;
+  background: linear-gradient(90deg, var(--text-accent), color-mix(in srgb, var(--text-accent) 55%, #5ec8e6));
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+}
+body[data-slug="index"] .center .content-meta { display: none !important; }
+body[data-slug="index"] article .el-p:first-child p {
+  font-size: 1.15rem; color: var(--gray); margin: 0.4rem 0 1.4rem;
+}
+body[data-slug="index"] article ul.home-chips {
+  display: flex !important; flex-wrap: wrap; gap: 0.6rem; padding: 0 !important; margin: 0 0 2.2rem !important; list-style: none !important;
+}
+body[data-slug="index"] article ul.home-chips > li {
+  margin: 0 !important; padding: 0.4rem 1rem !important; border: 1px solid var(--lightgray) !important; border-radius: 999px !important; list-style: none !important;
+  font-size: 0.9rem; color: var(--gray); background: color-mix(in srgb, var(--lightgray) 18%, transparent) !important;
+  transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+}
+body[data-slug="index"] article ul.home-chips > li::marker, body[data-slug="index"] article ul.home-chips > li::before { content: none !important; display: none !important; }
+body[data-slug="index"] article ul.home-chips > li:hover {
+  border-color: var(--text-accent) !important; transform: translateY(-2px);
+  background: color-mix(in srgb, var(--text-accent) 8%, transparent) !important;
+}
+body[data-slug="index"] article ul.home-chips > li a { font-weight: 600; }
+body[data-slug="index"] article ul.home-chips .list-bullet { display: none !important; }
+
+/* 首頁「學習歷程」時間軸 */
+body[data-slug="index"] .timeline-heading h2, body[data-slug="index"] h2.timeline-heading {
+  font-size: 1.3rem !important; letter-spacing: 0.08em; margin: 0.5rem 0 1rem !important;
+}
+body[data-slug="index"] article ul.timeline {
+  list-style: none !important; padding: 1.2rem 1.4rem 1.2rem 1rem !important; margin: 0 0 2.5rem !important;
+  border: 1px solid var(--lightgray) !important; border-radius: 14px !important;
+  background: color-mix(in srgb, var(--lightgray) 14%, transparent) !important;
+}
+body[data-slug="index"] article ul.timeline > li {
+  display: grid !important; grid-template-columns: 4rem 1.75rem minmax(0, 1fr) !important; align-items: start !important;
+  position: relative; margin: 0 !important; padding: 0 0 1.15rem !important; list-style: none !important;
+}
+body[data-slug="index"] article ul.timeline > li:last-child { padding-bottom: 0 !important; }
+body[data-slug="index"] article ul.timeline > li::marker { content: none; }
+/* 直線：每個項目從圓點往下畫到下一個圓點 */
+body[data-slug="index"] article ul.timeline > li:not(:last-child)::after {
+  content: ""; position: absolute; left: calc(4rem + 0.875rem - 1px); top: 1.1rem; bottom: -0.2rem;
+  width: 2px; background: color-mix(in srgb, var(--text-accent) 35%, var(--lightgray));
+}
+.timeline .tl-date {
+  font-family: var(--headerFont); font-weight: 700; font-size: 0.95rem; color: var(--text-accent);
+  text-align: right; padding-top: 0.1rem; white-space: nowrap;
+}
+.timeline .tl-dot {
+  justify-self: center; margin-top: 0.42rem; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--light); border: 2px solid var(--text-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--text-accent) 15%, transparent);
+  position: relative; z-index: 1; transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.timeline > li:hover .tl-dot { transform: scale(1.25); background: var(--text-accent); }
+.timeline .tl-body { line-height: 1.75; color: var(--darkgray); font-size: 0.95rem; }
+.timeline .tl-cat {
+  display: inline-block; margin-right: 0.5rem; padding: 0.05rem 0.6rem; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 600; vertical-align: 0.1em;
+  color: var(--text-accent); background: color-mix(in srgb, var(--text-accent) 14%, transparent);
+}
+.timeline > li.tl-future .tl-dot { border-style: dashed; box-shadow: none; }
+.timeline > li.tl-future .tl-date, .timeline > li.tl-future .tl-body { color: var(--gray); opacity: 0.75; }
+.timeline > li.tl-future .tl-cat { color: var(--gray); background: color-mix(in srgb, var(--lightgray) 50%, transparent); }
+@media (max-width: 600px) {
+  body[data-slug="index"] article ul.timeline > li { grid-template-columns: 3.2rem 1.4rem minmax(0, 1fr) !important; }
+  body[data-slug="index"] article ul.timeline > li:not(:last-child)::after { left: calc(3.2rem + 0.7rem - 1px); }
+}
+
+/* 文章列表：標題下面多一行摘要、日期放在摘要下面 */
+.recent-notes .recent-excerpt {
+  margin: 0.2rem 0 0.35rem; font-size: 0.9rem; line-height: 1.7; color: var(--gray);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.recent-notes li.recent-li h3 { font-family: var(--headerFont); font-size: 1.25rem; }
+.recent-notes > h3 { font-family: var(--headerFont); font-size: 1.3rem !important; letter-spacing: 0.08em; }
+
+/* 頁尾：置中、上面一條細線 */
+footer[data-quartz-component="Footer"] {
+  text-align: center; margin-top: 4rem !important; padding-top: 1.6rem !important; padding-bottom: 2rem !important;
+  border-top: 1px solid var(--lightgray); color: var(--gray); font-size: 0.85rem;
+}
+footer[data-quartz-component="Footer"]::before {
+  content: "網工班學習歷程 · 記錄學習的每一步"; display: block; margin-bottom: 0.4rem;
+  font-family: var(--headerFont); font-size: 1rem; color: var(--darkgray); letter-spacing: 0.06em;
+}
+footer[data-quartz-component="Footer"] ul { justify-content: center; padding: 0; }
+
 /* 切換外觀的整頁轉場：關掉預設的淡入淡出，改由 JS 做上下刷過 */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 2; }
@@ -538,6 +640,83 @@ function propsPlace() {
 }
 document.addEventListener("nav", propsPlace)
 window.addEventListener("resize", propsPlace)
+
+// 部落格風格：首頁分類變成膠囊按鈕；文章列表加上摘要
+function homeChips() {
+  if (document.body.getAttribute("data-slug") !== "index") return
+  const ul = document.querySelector("article .el-ul > ul")
+  if (!ul || ul.classList.contains("home-chips")) return
+  ul.querySelectorAll(":scope > li ul > li").forEach((li) => ul.appendChild(li))
+  ul.querySelectorAll(":scope > li > ul").forEach((u) => u.remove())
+  ul.classList.add("home-chips")
+}
+let contentIndexCache = null
+async function recentExcerpts() {
+  const items = document.querySelectorAll(".recent-notes li.recent-li")
+  if (!items.length) return
+  try {
+    if (!contentIndexCache) {
+      const css = document.querySelector('link[href*="index.css"]')
+      const base = css ? new URL(css.getAttribute("href"), location.href) : new URL("./", location.href)
+      contentIndexCache = await (await fetch(new URL("static/contentIndex.json", base))).json()
+    }
+  } catch (e) { return }
+  items.forEach((li) => {
+    if (li.querySelector(".recent-excerpt")) return
+    const a = li.querySelector("h3 a")
+    if (!a) return
+    const slug = decodeURIComponent(new URL(a.href).pathname).replace(/^\\/+/, "").replace(/\\/$/, "")
+    const key = Object.keys(contentIndexCache).find((k) => slug === k || slug.endsWith("/" + k) || slug.endsWith(k))
+    const entry = key && contentIndexCache[key]
+    if (!entry || !entry.content) return
+    const text = entry.content.split("\\n").find((l) => l.trim().length > 15 && !/[{};<>]|^(flowchart|gitGraph|graph) /.test(l)) || ""
+    if (!text) return
+    const p = document.createElement("p")
+    p.className = "recent-excerpt"
+    p.textContent = text.trim()
+    li.querySelector(".desc").after(p)
+  })
+}
+// 首頁「學習歷程」：把 index.md 裡那份清單（**日期** 類別｜內容）排成時間軸
+function homeTimeline() {
+  if (document.body.getAttribute("data-slug") !== "index") return
+  const h = [...document.querySelectorAll("article h2")].find((x) => x.textContent.trim().startsWith("學習歷程"))
+  if (!h) return
+  let el = h.closest(".el-h2") || h
+  let ul = null
+  while ((el = el.nextElementSibling)) {
+    ul = el.matches("ul") ? el : el.querySelector(":scope > ul")
+    if (ul) break
+  }
+  if (!ul || ul.classList.contains("timeline")) return
+  ul.classList.add("timeline")
+  ;(h.closest(".el-h2") || h).classList.add("timeline-heading")
+  ul.querySelectorAll(":scope > li").forEach((li) => {
+    li.querySelectorAll(":scope > .list-bullet").forEach((b) => b.remove())
+    const strong = li.querySelector(":scope > strong")
+    const date = document.createElement("div")
+    date.className = "tl-date"
+    date.textContent = strong ? strong.textContent : ""
+    if (strong) strong.remove()
+    const body = document.createElement("div")
+    body.className = "tl-body"
+    while (li.firstChild) body.appendChild(li.firstChild)
+    const first = [...body.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim())
+    if (first && first.textContent.includes("｜")) {
+      const [cat, ...rest] = first.textContent.split("｜")
+      const c = document.createElement("span")
+      c.className = "tl-cat"
+      c.textContent = cat.trim()
+      first.textContent = rest.join("｜")
+      body.insertBefore(c, first)
+    }
+    const dot = document.createElement("div")
+    dot.className = "tl-dot"
+    li.append(date, dot, body)
+    if (!li.querySelector("a")) li.classList.add("tl-future")
+  })
+}
+document.addEventListener("nav", () => { homeChips(); homeTimeline(); recentExcerpts() })
 
 function graphSetup() {
   graphClose()

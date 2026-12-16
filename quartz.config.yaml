@@ -5,7 +5,7 @@ configuration:
   enableSPA: true
   enablePopovers: true
   locale: zh-TW
-  baseUrl: tt22279738.github.io/blog
+  baseUrl: tt22279738.github.io/study-blog
   ignorePatterns:
     - private
     - templates
@@ -14,7 +14,7 @@ configuration:
     fontOrigin: googleFonts
     cdnCaching: true
     typography:
-      header: Noto Sans TC
+      header: Noto Serif TC
       body: Noto Sans TC
       code: IBM Plex Mono
     colors:
