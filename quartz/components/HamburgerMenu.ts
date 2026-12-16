@@ -201,12 +201,13 @@ a.tag-link {
 }
 /* 標籤 hover（參考按鈕特效 15）：主色從右往左填滿，文字變白 */
 a.tag-link {
-  background-image: linear-gradient(90deg, var(--text-accent), color-mix(in srgb, var(--text-accent) 60%, #5ec8e6)) !important;
+  background-image: linear-gradient(90deg, transparent 0 50%, var(--text-accent) 50%, color-mix(in srgb, var(--text-accent) 60%, #5ec8e6) 100%) !important;
   background-repeat: no-repeat !important;
-  background-position: right center !important;
-  background-size: 0% 100% !important;
+  background-position: 0% 0% !important;
+  background-size: 200% 100% !important;
+  text-decoration: none !important;
 }
-a.tag-link:hover { background-size: 100% 100% !important; color: #fff !important; }
+a.tag-link:hover { background-position: 100% 0% !important; color: #fff !important; }
 
 /* 首頁「最新文章」：沒有卡片框，文章之間用一條細的主色橫線分隔 */
 .recent-notes > h3 { font-size: 1.05rem; letter-spacing: 0.08em; color: var(--text-muted); }
@@ -331,6 +332,94 @@ aside .flex-component button.darkmode:hover svg, button.darkmode:hover svg {
 :root[saved-theme="dark"] button.darkmode:hover .dayIcon,
 :root:not([saved-theme="dark"]) button.darkmode:hover .nightIcon { opacity: 1; fill: var(--text-accent); }
 
+/* 文章資訊（Properties）：改成一張卡片，欄位名稱換成中文 */
+details.note-properties {
+  margin: 1.25rem 0 1.5rem !important; padding: 0.9rem 0.75rem 0.75rem 0.9rem !important;
+  border: 1px solid var(--lightgray) !important; border-radius: 12px !important;
+  background: color-mix(in srgb, var(--lightgray) 18%, transparent) !important;
+}
+details.note-properties > summary {
+  display: flex !important; align-items: center; gap: 0.5rem; cursor: pointer;
+  list-style: none; margin: 0 !important; padding: 0 !important;
+  font-size: 0.8rem; letter-spacing: 0.08em; color: var(--text-muted);
+}
+details.note-properties > summary::-webkit-details-marker { display: none; }
+details.note-properties .collapse-indicator svg {
+  width: 12px; height: 12px; transition: transform 0.25s ease; color: var(--text-faint);
+}
+details.note-properties:not([open]) .collapse-indicator svg { transform: rotate(-90deg); }
+.note-properties-title { font-size: 0 !important; }
+.note-properties-title::before { content: "文章資訊"; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; color: var(--gray); }
+.note-properties-count {
+  font-size: 0.7rem !important; line-height: 1; padding: 0.2rem 0.45rem !important; border-radius: 999px !important; margin-left: 0.1rem;
+  background: color-mix(in srgb, var(--text-accent) 16%, transparent) !important; color: var(--text-accent) !important;
+}
+details.note-properties[open] > summary { margin-bottom: 0.7rem !important; }
+.note-properties .metadata-properties { display: flex; flex-direction: column; gap: 0.55rem; }
+.note-properties-row {
+  display: grid !important; grid-template-columns: 5.5rem minmax(0, 1fr) !important; align-items: start !important;
+  gap: 0.75rem; padding: 0 !important; border: none !important; background: none !important;
+}
+.note-properties-key {
+  display: flex !important; align-items: center; gap: 0.4rem; padding: 0.15rem 0 0 !important; width: auto !important; min-width: 0 !important;
+  color: var(--text-muted) !important; font-size: 0.8rem; background: none !important;
+}
+.note-properties-key svg { width: 14px; height: 14px; color: var(--text-accent); opacity: 0.85; }
+.note-properties-row[data-property-key="description"] .metadata-property-key-input,
+.note-properties-row[data-property-key="tags"] .metadata-property-key-input { font-size: 0 !important; }
+.note-properties-row[data-property-key="description"] .metadata-property-key-input::before { content: "摘要"; font-size: 0.8rem !important; }
+.note-properties-row[data-property-key="tags"] .metadata-property-key-input::before { content: "標籤"; font-size: 0.8rem !important; }
+.note-properties-value { padding: 0 !important; background: none !important; border: none !important; }
+.note-properties-text { font-size: 0.92rem; line-height: 1.7; color: var(--text-normal, var(--darkgray)); }
+.note-properties-list { display: flex !important; flex-wrap: wrap; gap: 0.5rem; padding: 0.1rem 0 0 0.4rem !important; border: none !important; background: none !important; }
+.note-properties-list .multi-select-pill,
+.note-properties-list .multi-select-pill-content {
+  padding: 0 !important; margin: 0 !important; border: none !important; background: none !important; box-shadow: none !important;
+}
+a.note-properties-tag::before { content: "#"; opacity: 0.6; margin-right: 0.1em; }
+a.note-properties-tag { font-size: 0.8rem !important; padding: 0.22rem 0.85rem !important; }
+/* 跟目錄統一的簡單風格：灰色標題、灰色圖示、內容左邊一條細灰線 */
+details.note-properties > summary { color: var(--gray) !important; margin-left: 0.3rem !important; }
+details.note-properties > summary .collapse-indicator { position: static !important; width: auto !important; margin: 0 !important; display: flex; align-items: center; }
+details.note-properties .collapse-indicator svg { width: 16px !important; height: 16px !important; color: var(--gray) !important; }
+details.note-properties .note-properties-count { background: color-mix(in srgb, var(--lightgray) 60%, transparent) !important; color: var(--gray) !important; }
+details.note-properties .metadata-properties { border-left: 2px solid var(--lightgray); padding-left: 0.75rem; }
+details.note-properties .note-properties-key, details.note-properties .note-properties-key svg { color: var(--gray) !important; }
+details.note-properties .note-properties-text { color: var(--darkgray) !important; }
+/* 放在左側欄、目錄下面時：窄一點，欄位改成上下排 */
+details.note-properties.props-in-side { margin: 1rem 0 0 !important; padding: 0.9rem 0.75rem 0.75rem 0.9rem !important; flex-shrink: 0; }
+.props-in-side .note-properties-row { grid-template-columns: 1fr !important; gap: 0.3rem !important; }
+.props-in-side .note-properties-text { font-size: 0.82rem !important; line-height: 1.6; }
+.props-in-side .metadata-properties { gap: 0.75rem !important; }
+.note-properties .metadata-input-longtext { -webkit-line-clamp: unset !important; line-clamp: unset !important; max-height: none !important; display: block !important; overflow: visible !important; }
+/* 標題下方的日期、閱讀時間 */
+.center .content-meta { color: var(--text-faint) !important; font-size: 0.82rem; letter-spacing: 0.02em; }
+
+/* 全站連結：hover 時底線從左邊畫出來、顏色變亮；按下（active）時縮一下、變淡 */
+.center a.internal:not(.tag-link):not(.anchor), .center a.external:not(.tag-link),
+.center .breadcrumb-element a, aside .toc a {
+  text-decoration: none !important;
+  background-image: linear-gradient(currentColor, currentColor) !important;
+  background-repeat: no-repeat !important; background-position: 0 100% !important;
+  background-size: 0% 1.5px !important;
+  transition: background-size 0.3s ease, color 0.2s ease, opacity 0.15s ease, filter 0.2s ease;
+}
+.center a.internal:not(.tag-link):not(.anchor):hover, .center a.external:not(.tag-link):hover,
+.center .breadcrumb-element a:hover, aside .toc a:hover {
+  background-size: 100% 1.5px !important;
+  color: color-mix(in srgb, var(--text-accent) 70%, #fff) !important;
+}
+:root:not([saved-theme="dark"]) .center a.internal:not(.tag-link):not(.anchor):hover,
+:root:not([saved-theme="dark"]) .center a.external:not(.tag-link):hover,
+:root:not([saved-theme="dark"]) .center .breadcrumb-element a:hover,
+:root:not([saved-theme="dark"]) aside .toc a:hover { color: color-mix(in srgb, var(--text-accent) 75%, #000) !important; }
+a:active { opacity: 0.6; transition: opacity 0s !important; }
+a.tag-link { transition: background-position 0.35s ease, color 0.25s ease, transform 0.15s ease !important; }
+a.tag-link:active, button:active, .to-top:active { transform: scale(0.93) !important; }
+a.tag-link { display: inline-block; }
+.recent-notes li.recent-li:active { transform: scale(0.99); }
+.explorer-content a:active, .explorer-content button:active { opacity: 0.6; }
+
 /* 切換外觀的整頁轉場：關掉預設的淡入淡出，改由 JS 做上下刷過 */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 2; }
@@ -431,6 +520,25 @@ document.addEventListener("nav", tocClean)
 
 // 關係圖譜：右上角按鈕，點了跳出小視窗；反向連結移到文章最下面
 function graphClose() { document.documentElement.classList.remove("graph-open") }
+// 「文章資訊」卡片：有左側欄時移到目錄下面，手機（沒有左側欄）放回文章裡
+function propsPlace() {
+  const card = document.querySelector("details.note-properties")
+  if (!card) return
+  if (!card.__home) card.__home = { parent: card.parentElement, next: card.nextSibling }
+  const toc = document.querySelector("aside.left .toc")
+  const sideVisible = toc && toc.offsetParent !== null && window.innerWidth > 800
+  if (sideVisible) {
+    const holder = toc.closest("aside.left > *") || toc
+    if (card.previousElementSibling !== holder) holder.after(card)
+    card.classList.add("props-in-side")
+  } else if (card.classList.contains("props-in-side")) {
+    card.__home.parent.insertBefore(card, card.__home.next)
+    card.classList.remove("props-in-side")
+  }
+}
+document.addEventListener("nav", propsPlace)
+window.addEventListener("resize", propsPlace)
+
 function graphSetup() {
   graphClose()
   const graph = document.querySelector(".graph")
