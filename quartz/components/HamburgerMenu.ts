@@ -727,6 +727,52 @@ html.boot-pending body > *:not(.boot-screen) { visibility: hidden; }
 @keyframes boot-blink { 50% { opacity: 0; } }
 @media (max-width: 600px) { .boot-screen pre { font-size: 13px; } }
 
+/* 首頁打字機標題：一個字一個字打出來，後面跟著閃爍的方塊游標 */
+h1.article-title .tw-cursor {
+  display: inline-block; width: 0.5em; height: 0.95em; margin-left: 0.12em; vertical-align: -0.08em;
+  background: var(--secondary); -webkit-text-fill-color: initial; animation: tw-blink 1s steps(1) infinite;
+}
+@keyframes tw-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { h1.article-title .tw-cursor { animation: none; } }
+
+/* 搜尋改成終端機視窗：上方標題列、$ grep 提示、等寬字、結果像指令輸出 */
+.search-prompt, .search-preview {
+  border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent) !important;
+  border-radius: 8px !important; overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.2) !important;
+}
+.term-bar {
+  display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.75rem;
+  background: color-mix(in srgb, var(--secondary) 8%, var(--light));
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary) 20%, transparent);
+  font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--gray); user-select: none;
+}
+.term-bar i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.term-bar i:nth-child(1) { background: #ff5f56; } .term-bar i:nth-child(2) { background: #ffbd2e; } .term-bar i:nth-child(3) { background: #27c93f; }
+.term-bar span { flex: 1; text-align: center; margin-right: 3rem; }
+.term-line { display: flex; align-items: center; gap: 0.6rem; padding: 0 0.9rem; }
+.term-ps { font-family: "IBM Plex Mono", monospace; font-size: 15px; font-weight: 600; color: var(--secondary); white-space: nowrap; user-select: none; }
+.term-ps b { color: var(--gray); font-weight: 400; }
+.term-line .search-bar {
+  flex: 1; border: none !important; background: transparent !important; box-shadow: none !important; padding-left: 0 !important;
+  font-family: "IBM Plex Mono", "Microsoft JhengHei", monospace !important; font-size: 15px !important;
+  color: var(--dark) !important; caret-color: var(--secondary); caret-shape: block;
+}
+.term-line .search-bar::placeholder { color: var(--gray); opacity: 0.7; }
+.search-prompt .results-container { font-family: "IBM Plex Mono", "Microsoft JhengHei", monospace; }
+.search-prompt .result-card {
+  border-radius: 0 !important; border-left: 2px solid transparent !important; padding-left: 0.9rem !important;
+}
+.search-prompt .result-card .card-title::before { content: "./"; color: var(--gray); font-weight: 400; }
+.search-prompt .result-card .card-title { font-size: 14px !important; }
+.search-prompt .result-card .card-description { font-size: 12px !important; color: var(--gray) !important; }
+.search-prompt .result-card.focus, .search-prompt .result-card:hover {
+  background: color-mix(in srgb, var(--secondary) 10%, transparent) !important;
+  border-left-color: var(--secondary) !important;
+}
+.search-prompt .result-card.focus .card-title::before { content: "> "; color: var(--secondary); font-weight: 700; }
+.search-prompt .highlight { background: color-mix(in srgb, var(--secondary) 28%, transparent) !important; color: inherit !important; border-radius: 2px; }
+
 /* 切換外觀的整頁轉場：關掉預設的淡入淡出，改由 JS 做上下刷過 */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 2; }
@@ -950,6 +996,7 @@ function bootScreen() {
     if (done) return
     done = true
     box.classList.add("out")
+    document.dispatchEvent(new Event("boot-done"))
     setTimeout(() => box.remove(), 400)
     document.removeEventListener("keydown", finish)
   }
@@ -963,6 +1010,50 @@ function bootScreen() {
     if (i >= lines.length) { clearInterval(tick); setTimeout(finish, 900) }
   }, 220)
 }
+function typewriterTitle() {
+  if (document.body.dataset.slug !== "index") return
+  const h = document.querySelector("h1.article-title")
+  if (!h || h.dataset.tw) return
+  const text = h.textContent
+  h.dataset.tw = "1"
+  h.setAttribute("aria-label", text)
+  const span = document.createElement("span")
+  span.setAttribute("aria-hidden", "true")
+  const cur = document.createElement("span")
+  cur.className = "tw-cursor"
+  cur.setAttribute("aria-hidden", "true")
+  h.textContent = ""
+  h.append(span, cur)
+  const chars = [...text]
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { span.textContent = text; return }
+  let i = 0
+  const type = () => {
+    span.textContent = chars.slice(0, ++i).join("")
+    if (i < chars.length) setTimeout(type, 110 + Math.random() * 80)
+  }
+  const start = () => setTimeout(type, 300)
+  if (document.querySelector(".boot-screen")) document.addEventListener("boot-done", start, { once: true })
+  else start()
+}
+document.addEventListener("nav", typewriterTitle)
+function terminalSearch() {
+  const p = document.querySelector(".search-prompt")
+  const inp = p && p.querySelector(":scope > .search-bar")
+  if (!p || !inp || p.querySelector(".term-line")) return
+  const bar = document.createElement("div")
+  bar.className = "term-bar"
+  bar.innerHTML = "<i></i><i></i><i></i><span>search — bash</span>"
+  const line = document.createElement("div")
+  line.className = "term-line"
+  const ps = document.createElement("span")
+  ps.className = "term-ps"
+  ps.innerHTML = "$ grep <b>-i</b>"
+  p.insertBefore(bar, inp)
+  p.insertBefore(line, inp)
+  line.append(ps, inp)
+  inp.placeholder = "要找的關鍵字..."
+}
+document.addEventListener("nav", terminalSearch)
 bootScreen()
 // 標籤放到日期那一行的右邊（從文章資訊裡複製出來）；目錄一律保持展開
 function metaTags() {
