@@ -85,8 +85,9 @@ plugins:
     enabled: true
     order: 50
     layout:
-      position: right
-      priority: 30
+      position: left
+      priority: 60
+      display: desktop-only
   - source: "@quartz-community/description"
     enabled: true
     order: 70

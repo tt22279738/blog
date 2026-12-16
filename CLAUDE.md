@@ -6,8 +6,8 @@
 
 - `content/` 是 Obsidian vault，也是 Quartz 的內容資料夾。
 - `content/文章/` 是 Tiffany 寫的文章，檔名 `YYYY-MM-DD 標題.md`。**文章正文是 Tiffany 的文字：不要改寫、潤飾或刪減。** 只能修改 frontmatter，以及把正文中已出現的詞語加上 `[[連結]]`。
-- 分類就是 `content/文章/` 底下的子資料夾（目前有 `DevOps 學習`、`網路概論`、`blog架設觀念`），每個分類有 `index.md`。
-- **不要建立一個概念一頁的概念頁。** Tiffany 偏好把觀念整理成一份完整筆記（例如 `blog架設觀念/部落格架設觀念整理.md`），新觀念加在那份筆記裡的新段落。
+- 分類就是 `content/文章/` 底下的子資料夾（目前有 `DevOps 學習`、`網路概論`；`blog架設觀念` 是 `DevOps 學習` 底下的子分類），每個分類有 `index.md`。
+- **不要建立一個概念一頁的概念頁。** Tiffany 偏好把觀念整理成一份完整筆記（例如 `DevOps 學習/blog架設觀念/部落格架設觀念整理.md`），新觀念加在那份筆記裡的新段落。
 - `content/templates/`、`content/private/`、`content/.obsidian/` 不會發布。
 - `content/log.md` 是整理紀錄，每次整理在最上方加一筆。
 
