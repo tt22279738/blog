@@ -23,6 +23,8 @@ html.ham-open .ham-btn span:nth-child(3) { transform: translateY(-7px) rotate(-4
 h2.page-title { display: flex; align-items: center; gap: 0.75rem; position: relative; z-index: 1001; }
 /* 網站標題不換行，手機上縮小一點，展開漢堡時才會跟 X 一起完整留在抽屜上方 */
 h2.page-title > a { white-space: nowrap; }
+/* 抽屜打開時，整個左側欄（抽屜所在的那一層）疊在文章內容上面，時間軸圓點等元素不會穿過來 */
+html.ham-open aside.left { z-index: 1002 !important; }
 @media (max-width: 800px) { h2.page-title { font-size: 1.35rem !important; } }
 
 .ham-backdrop {
@@ -464,18 +466,19 @@ body[data-slug="index"] .timeline-heading h2, body[data-slug="index"] h2.timelin
 }
 body[data-slug="index"] article ul.timeline {
   list-style: none !important; padding: 1.2rem 1.4rem 1.2rem 1rem !important; margin: 0 0 2.5rem !important;
+  isolation: isolate !important;
   border: 1px solid var(--lightgray) !important; border-radius: 14px !important;
   background: color-mix(in srgb, var(--lightgray) 14%, transparent) !important;
 }
 body[data-slug="index"] article ul.timeline > li {
-  display: grid !important; grid-template-columns: 4rem 1.75rem minmax(0, 1fr) !important; align-items: start !important;
+  display: grid !important; grid-template-columns: 5.6rem 1.75rem minmax(0, 1fr) !important; align-items: start !important;
   position: relative; margin: 0 !important; padding: 0 0 1.15rem !important; list-style: none !important;
 }
 body[data-slug="index"] article ul.timeline > li:last-child { padding-bottom: 0 !important; }
 body[data-slug="index"] article ul.timeline > li::marker { content: none; }
 /* 直線：每個項目從圓點往下畫到下一個圓點 */
 body[data-slug="index"] article ul.timeline > li:not(:last-child)::after {
-  content: ""; position: absolute; left: calc(4rem + 0.875rem - 1px); top: 1.1rem; bottom: -0.2rem;
+  content: ""; position: absolute; left: calc(5.6rem + 0.875rem - 1px); top: 1.1rem; bottom: -0.2rem;
   width: 2px; background: color-mix(in srgb, var(--text-accent) 35%, var(--lightgray));
 }
 .timeline .tl-date {
@@ -499,8 +502,8 @@ body[data-slug="index"] article ul.timeline > li:not(:last-child)::after {
 .timeline > li.tl-future .tl-date, .timeline > li.tl-future .tl-body { color: var(--gray); opacity: 0.75; }
 .timeline > li.tl-future .tl-cat { color: var(--gray); background: color-mix(in srgb, var(--lightgray) 50%, transparent); }
 @media (max-width: 600px) {
-  body[data-slug="index"] article ul.timeline > li { grid-template-columns: 3.2rem 1.4rem minmax(0, 1fr) !important; }
-  body[data-slug="index"] article ul.timeline > li:not(:last-child)::after { left: calc(3.2rem + 0.7rem - 1px); }
+  body[data-slug="index"] article ul.timeline > li { grid-template-columns: 4.6rem 1.4rem minmax(0, 1fr) !important; }
+  body[data-slug="index"] article ul.timeline > li:not(:last-child)::after { left: calc(4.6rem + 0.7rem - 1px); }
 }
 
 /* 文章列表：標題下面多一行摘要、日期放在摘要下面 */
@@ -713,10 +716,85 @@ function homeTimeline() {
     const dot = document.createElement("div")
     dot.className = "tl-dot"
     li.append(date, dot, body)
-    if (!li.querySelector("a")) li.classList.add("tl-future")
+    if (date.textContent.trim() === "之後") li.classList.add("tl-future")
   })
 }
-document.addEventListener("nav", () => { homeChips(); homeTimeline(); recentExcerpts() })
+// 漢堡裡的目錄：用短標題、照學習順序排，子資料夾放最後；滑上去會顯示完整標題
+const explorerShort = {
+  "2026-12-14 用 Obsidian + Quartz + GitHub Pages 架部落格": [1, "架部落格的框架"],
+  "2026-12-14 Git 使用指令與概念": [2, "Git 指令與概念"],
+  "2026-12-16 本機版控與安全撤回": [3, "本機版控與撤回"],
+  "2026-12-16 推上 GitHub 與雲端同步": [4, "推上 GitHub 與同步"],
+  "2026-12-16 GitHub Actions 自動部署與看 Log 除錯": [5, "自動部署與看 Log"],
+  "2026-12-16 加上 test 關卡防止漏寫的文章上線": [6, "test 關卡"],
+  "2026-12-16 Branch 與 PR 學習歷程": [7, "Branch 與 PR"],
+  "2026-12-16 不小心推出敏感檔案的補救": [8, "敏感檔案補救"],
+  "2026-12-16 團隊協作與合併衝突": [9, "團隊協作與衝突"],
+  "部落格架設觀念整理": [1, "觀念整理"],
+  "Introduction": [1, "Introduction"],
+  "OSI": [2, "OSI"],
+  "Ethernet": [3, "Ethernet"],
+  "IP,TCP,UDP": [4, "IP,TCP,UDP"],
+}
+// HackMD 的 ++底線++ 語法 Quartz 不認得，顯示時換成底線（不改原本的 md 檔）
+function hackmdUnderline() {
+  const article = document.querySelector("article")
+  if (!article) return
+  const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT)
+  const nodes = []
+  while (walker.nextNode()) {
+    const n = walker.currentNode
+    if (n.parentElement.closest("pre, code")) continue
+    if (/\\+\\+[^+\\n]+\\+\\+/.test(n.textContent)) nodes.push(n)
+  }
+  nodes.forEach((n) => {
+    const frag = document.createDocumentFragment()
+    const parts = n.textContent.split(/\\+\\+([^+\\n]+)\\+\\+/)
+    parts.forEach((p, i) => {
+      if (i % 2) {
+        const u = document.createElement("u")
+        u.textContent = p
+        frag.appendChild(u)
+      } else if (p) frag.appendChild(document.createTextNode(p))
+    })
+    n.replaceWith(frag)
+  })
+}
+function explorerTidy() {
+  const root = document.querySelector(".explorer-content")
+  if (!root) return
+  const lists = new Set()
+  root.querySelectorAll("a.nav-file-title[data-path]").forEach((a) => {
+    const name = a.getAttribute("data-path").split("/").pop().replace(/\\.md$/, "")
+    const info = explorerShort[name]
+    if (!info) return
+    const span = a.querySelector(".nav-file-title-content")
+    if (span && span.textContent !== info[1]) {
+      a.title = span.textContent
+      span.textContent = info[1]
+    }
+    a.parentElement.dataset.order = String(info[0])
+    lists.add(a.parentElement.parentElement)
+  })
+  lists.forEach((ul) => {
+    const items = [...ul.children].filter((li) => li.matches("li.tree-item"))
+    const files = items.filter((li) => li.dataset.order).sort((x, y) => x.dataset.order - y.dataset.order)
+    const others = items.filter((li) => !li.dataset.order)
+    const want = [...files, ...others.filter((li) => !li.classList.contains("nav-folder")), ...others.filter((li) => li.classList.contains("nav-folder"))]
+    if (want.every((li, i) => items[i] === li)) return
+    want.forEach((li) => ul.appendChild(li))
+  })
+}
+let explorerObserver = null
+function explorerWatch() {
+  explorerTidy()
+  const root = document.querySelector(".explorer-content")
+  if (!root || root.dataset.tidyWatch) return
+  root.dataset.tidyWatch = "1"
+  explorerObserver = new MutationObserver(() => explorerTidy())
+  explorerObserver.observe(root, { childList: true, subtree: true })
+}
+document.addEventListener("nav", () => { homeChips(); homeTimeline(); recentExcerpts(); explorerWatch(); hackmdUnderline() })
 
 function graphSetup() {
   graphClose()
