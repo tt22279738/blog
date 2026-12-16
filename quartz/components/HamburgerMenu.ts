@@ -352,7 +352,8 @@ details.note-properties > summary::-webkit-details-marker { display: none; }
 details.note-properties .collapse-indicator svg {
   width: 12px; height: 12px; transition: transform 0.25s ease; color: var(--text-faint);
 }
-details.note-properties:not([open]) .collapse-indicator svg { transform: rotate(-90deg); }
+details.note-properties:not([open]) .collapse-indicator svg, details.note-properties.props-closing .collapse-indicator svg { transform: rotate(-90deg); }
+details.note-properties .collapse-indicator svg { transition: transform 0.3s ease; }
 .note-properties-title { font-size: 0 !important; }
 .note-properties-title::before { content: "文章資訊"; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; color: var(--gray); }
 .note-properties-count {
@@ -525,6 +526,48 @@ footer[data-quartz-component="Footer"]::before {
 }
 footer[data-quartz-component="Footer"] ul { justify-content: center; padding: 0; }
 
+/* 下拉選單統一效果：文章資訊和目錄展開／收合時高度順順地滑開、滑回（純 CSS，瀏覽器自己算高度，不會卡）
+   漢堡裡的分類資料夾本來就有 0.3 秒的滑動，這裡把時間和曲線調成一樣 */
+details.note-properties { interpolate-size: allow-keywords !important; }
+aside.left .toc ul.toc-content { interpolate-size: allow-keywords !important; }
+details.note-properties::details-content {
+  height: 0; overflow: hidden; opacity: 0;
+  transition: height 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease, content-visibility 0.32s allow-discrete;
+}
+details.note-properties[open]::details-content { height: auto; opacity: 1; }
+details.note-properties > summary { transition: margin-bottom 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+aside.left .toc ul.toc-content.overflow {
+  transition: height 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease, visibility 0.32s allow-discrete, margin 0.32s ease !important;
+}
+aside.left .toc ul.toc-content.overflow.collapsed { opacity: 0; }
+.explorer .folder-outer { transition: grid-template-rows 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.32s ease !important; }
+/* 文章資訊、目錄的標題：字更清楚；文章資訊的箭頭跟目錄同款、放在標題右邊；數字推到最右邊並對齊，展開時隱藏 */
+aside.left .toc > .toc-header h3, .note-properties-title::before {
+  font-size: 0.88rem !important; font-weight: 600 !important; letter-spacing: 0.12em !important; color: color-mix(in srgb, var(--darkgray) 55%, var(--gray)) !important;
+}
+aside.left .toc > .toc-header svg.fold { margin-left: 0.5rem !important; opacity: 1 !important; color: color-mix(in srgb, var(--darkgray) 55%, var(--gray)) !important; }
+details.note-properties > summary { gap: 0 !important; line-height: 1.2 !important; }
+details.note-properties > summary .note-properties-title { order: 1 !important; }
+details.note-properties > summary .collapse-indicator { order: 2 !important; opacity: 1 !important; margin-left: 0.5rem !important; }
+details.note-properties .collapse-indicator svg { width: 16px !important; height: 16px !important; color: color-mix(in srgb, var(--darkgray) 55%, var(--gray)) !important; }
+/* 點了不要出現外框和反白；用鍵盤 Tab 切過來時才顯示淡淡的提示 */
+details.note-properties > summary, aside.left .toc > .toc-header { user-select: none; -webkit-tap-highlight-color: transparent; }
+details.note-properties > summary:focus, aside.left .toc > .toc-header:focus { outline: none !important; box-shadow: none !important; }
+details.note-properties > summary:focus-visible, aside.left .toc > .toc-header:focus-visible { outline: 1px dashed color-mix(in srgb, var(--gray) 50%, transparent) !important; outline-offset: 4px; border-radius: 6px; }
+details.note-properties > summary .note-properties-count {
+  order: 3 !important; margin-left: auto !important; margin-right: 0.15rem;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; min-width: 1.4rem !important; height: 1.25rem !important;
+  transition: opacity 0.25s ease, transform 0.25s ease !important;
+}
+details.note-properties[open] > summary .note-properties-count { opacity: 0 !important; transform: scale(0.6) !important; pointer-events: none; }
+/* 漢堡抽屜的分類項目：資料夾列跟文章列一樣高，hover 底色改淡、圓角改小，不會像一個粗框 */
+.explorer .folder-container > div, .explorer .folder-container .folder-button, .explorer .folder-container .folder-title {
+  height: auto !important; line-height: 1.3 !important; min-height: 0 !important;
+}
+.explorer .folder-container, .explorer a.nav-file-title { border-radius: 4px !important; }
+.explorer .folder-container:hover, .explorer a.nav-file-title:hover {
+  background-color: color-mix(in srgb, var(--lightgray) 35%, transparent) !important;
+}
 /* 切換外觀的整頁轉場：關掉預設的淡入淡出，改由 JS 做上下刷過 */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 2; }
@@ -634,14 +677,27 @@ function propsPlace() {
   const sideVisible = toc && toc.offsetParent !== null && window.innerWidth > 800
   if (sideVisible) {
     const holder = toc.closest("aside.left > *") || toc
-    if (card.previousElementSibling !== holder) holder.after(card)
+    if (card.nextElementSibling !== holder) holder.before(card)
     card.classList.add("props-in-side")
   } else if (card.classList.contains("props-in-side")) {
     card.__home.parent.insertBefore(card, card.__home.next)
     card.classList.remove("props-in-side")
   }
 }
+// 文章資訊的箭頭換成跟目錄一樣的線條箭頭
+function propsArrow() {
+  const ind = document.querySelector("details.note-properties > summary .collapse-indicator")
+  if (!ind || ind.dataset.tocArrow) return
+  ind.dataset.tocArrow = "1"
+  ind.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg>'
+}
+document.addEventListener("nav", propsArrow)
+// 用滑鼠點文章資訊、目錄的標題時不要拿到焦點（就不會出現外框，也不會反白選到數字）；鍵盤 Tab 照常可以用
+document.addEventListener("mousedown", (e) => {
+  if (e.target.closest && e.target.closest("details.note-properties > summary, aside.left .toc > .toc-header")) e.preventDefault()
+})
 document.addEventListener("nav", propsPlace)
+
 window.addEventListener("resize", propsPlace)
 
 // 部落格風格：首頁分類變成膠囊按鈕；文章列表加上摘要
