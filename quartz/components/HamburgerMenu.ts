@@ -168,7 +168,7 @@ html { scroll-behavior: smooth; }
 
 /* 網站標題：漸層文字 */
 h2.page-title > a {
-  background: linear-gradient(90deg, var(--text-accent), color-mix(in srgb, var(--text-accent) 55%, #5ec8e6));
+  background: linear-gradient(90deg, var(--text-accent), var(--warm));
   -webkit-background-clip: text; background-clip: text; color: transparent !important;
   letter-spacing: 0.02em;
 }
@@ -206,7 +206,7 @@ a.tag-link {
 }
 /* 標籤 hover（參考按鈕特效 15）：主色從右往左填滿，文字變白 */
 a.tag-link {
-  background-image: linear-gradient(90deg, transparent 0 50%, var(--text-accent) 50%, color-mix(in srgb, var(--text-accent) 60%, #5ec8e6) 100%) !important;
+  background-image: linear-gradient(90deg, transparent 0 50%, var(--text-accent) 50%, var(--warm) 100%) !important;
   background-repeat: no-repeat !important;
   background-position: 0% 0% !important;
   background-size: 200% 100% !important;
@@ -231,7 +231,7 @@ a.tag-link:hover { background-position: 100% 0% !important; color: #fff !importa
 /* hover：上下兩條亮線從左往右畫出來、底色微亮、內容右移、標題後面滑出箭頭 */
 .recent-notes li.recent-li::before, .recent-notes li.recent-li::after {
   content: ""; position: absolute; left: 0; height: 2px; width: 0;
-  background: linear-gradient(90deg, var(--text-accent), color-mix(in srgb, var(--text-accent) 55%, #5ec8e6));
+  background: linear-gradient(90deg, var(--text-accent), var(--warm));
   transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
 }
@@ -438,7 +438,7 @@ h1.article-title { font-family: var(--headerFont); font-size: 2.4rem !important;
 /* 首頁：大標題 + 簡介 + 分類膠囊按鈕 */
 body[data-slug="index"] h1.article-title {
   font-size: 3rem !important; margin: 0.5rem 0 0.3rem;
-  background: linear-gradient(90deg, var(--text-accent), color-mix(in srgb, var(--text-accent) 55%, #5ec8e6));
+  background: linear-gradient(90deg, var(--text-accent), var(--warm));
   -webkit-background-clip: text; background-clip: text; color: transparent !important;
 }
 body[data-slug="index"] .center .content-meta { display: none !important; }
@@ -568,6 +568,79 @@ details.note-properties[open] > summary .note-properties-count { opacity: 0 !imp
 .explorer .folder-container:hover, .explorer a.nav-file-title:hover {
   background-color: color-mix(in srgb, var(--lightgray) 35%, transparent) !important;
 }
+/* 首頁最新文章：維持原本的上下框線 hover，整個區塊都能點進文章；tag 可以單獨點 */
+.recent-notes li.recent-li { cursor: pointer; }
+.recent-notes li.recent-li ul.tags a.tag-link { position: relative; z-index: 1; cursor: pointer; }
+.recent-notes li.recent-li ul.tags a.tag-link:hover { transform: translateY(-1px); }
+.recent-notes li.recent-li ul.tags a.tag-link:active { transform: scale(0.93) !important; }
+/* ===== 配色：科技風（終端機綠）。主色終端機綠、輔色青綠只用在漸層；深色底接近終端機的深藍黑，日期和標籤用等寬字 ===== */
+:root, body {
+  --accent-h: 137 !important; --accent-s: 66% !important; --accent-l: 30% !important;
+  --secondary: #1a7f37 !important; --tertiary: #0e7490 !important;
+  --warm: #0e7490; --gold: #1a7f37;
+  --light: #f6f8fa !important; --lightgray: #d8dee4 !important;
+  --gray: #6e7781 !important; --darkgray: #3d444d !important; --dark: #1f2328 !important;
+  --highlight: rgba(26, 127, 55, 0.08) !important; --textHighlight: #3fb95044 !important;
+}
+:root[saved-theme="dark"], :root[saved-theme="dark"] body {
+  --accent-l: 55% !important;
+  --secondary: #3fb950 !important; --tertiary: #2dd4bf !important;
+  --warm: #2dd4bf; --gold: #3fb950;
+  --light: #0d1117 !important; --lightgray: #232a33 !important;
+  --gray: #7d8590 !important; --darkgray: #c9d1d9 !important; --dark: #e6edf3 !important;
+  --highlight: rgba(63, 185, 80, 0.08) !important; --textHighlight: #3fb95033 !important;
+}
+:root, body { --text-accent: var(--secondary) !important; --interactive-accent: var(--secondary) !important; --color-accent: var(--secondary) !important; --background-primary: var(--light) !important; }
+h2.page-title > a, body[data-slug="index"] h1.article-title { background-image: linear-gradient(90deg, var(--secondary) 0%, var(--tertiary) 100%) !important; }
+/* 背景淡淡的網格線，像電路板／終端機 */
+body {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--secondary) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--secondary) 5%, transparent) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important; background-attachment: fixed;
+}
+/* 日期、標籤、時間軸分類用等寬字，看起來像程式碼 */
+.timeline .tl-date, .timeline .tl-cat, a.tag-link, .recent-notes li.recent-li .meta, .content-meta, .note-properties-count {
+  font-family: var(--codeFont), "IBM Plex Mono", monospace !important;
+}
+.timeline .tl-date { color: var(--secondary) !important; letter-spacing: 0.02em; }
+.timeline .tl-cat { border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent); background: transparent !important; border-radius: 4px !important; }
+a.tag-link { border-radius: 4px !important; }
+/* 主色的發光感（只在深色模式） */
+:root[saved-theme="dark"] .timeline > li:hover .tl-dot { box-shadow: 0 0 0 4px color-mix(in srgb, var(--secondary) 20%, transparent), 0 0 12px var(--secondary) !important; }
+:root[saved-theme="dark"] h2.page-title > a, :root[saved-theme="dark"] body[data-slug="index"] h1.article-title { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--secondary) 35%, transparent)); }
+::selection { background: color-mix(in srgb, var(--secondary) 30%, transparent); }
+/* 淺色模式文字對比：摘要、日期、次要文字加深，看得比較清楚 */
+:root:not([saved-theme="dark"]) body { --text-faint: #6e7781 !important; --text-muted: #57606a !important; }
+:root:not([saved-theme="dark"]) .recent-notes .recent-excerpt { color: #4b535c !important; }
+:root:not([saved-theme="dark"]) .recent-notes li.recent-li .meta, :root:not([saved-theme="dark"]) .content-meta { color: #6e7781 !important; opacity: 1 !important; }
+/* 文章資訊整塊拿掉；標籤改放在標題下面日期那一行的右邊 */
+details.note-properties { display: none !important; }
+.meta-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.meta-row > .content-meta { margin: 0 !important; padding-bottom: 0 !important; border-bottom: none !important; }
+.meta-row { padding-bottom: 1.1rem; margin-bottom: 1rem; border-bottom: 1px dashed var(--lightgray); }
+.meta-row > .meta-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; margin-left: auto; }
+.meta-row > .meta-tags a.tag-link { font-size: 0.8rem; padding: 0.15rem 0.6rem; }
+/* 目錄常駐展開、不能收起；固定高度，太長就出現捲軸 */
+aside.left .toc > .toc-header { pointer-events: none; cursor: default; }
+aside.left .toc > .toc-header svg.fold { display: none !important; }
+aside.left .toc ul.toc-content, aside.left .toc ul.toc-content.collapsed {
+  visibility: visible !important; opacity: 1 !important; height: auto !important;
+  max-height: min(72vh, 40rem) !important; overflow-y: auto !important; overscroll-behavior: contain;
+  margin: 0 !important; padding-right: 0.3rem !important;
+  mask-image: none !important; -webkit-mask-image: none !important;
+  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--secondary) 45%, transparent) transparent;
+}
+aside.left .toc ul.toc-content::after { display: none !important; }
+aside.left .toc ul.toc-content::-webkit-scrollbar { width: 6px; }
+aside.left .toc ul.toc-content::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--secondary) 45%, transparent); border-radius: 3px; }
+aside.left .toc ul.toc-content::-webkit-scrollbar-track { background: transparent; }
+/* 目錄拿掉卡片底色和外框 */
+aside.left .toc { background: none !important; border: none !important; padding: 0.4rem 0 0 0.2rem !important; border-radius: 0 !important; }
+/* 漢堡裡的分類：展開／收合改成跟原本下拉選單一樣的滑動＋淡入淡出 */
+html body .explorer .explorer-content .folder-outer, html body .explorer .explorer-content .folder-outer:not(.open) { display: grid !important; }
+html body .explorer .explorer-content .folder-outer > ul { opacity: 1; transition: opacity 0.25s ease, transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+html body .explorer .explorer-content .folder-outer:not(.open) > ul { opacity: 0; transform: translateY(-6px); }
 /* 切換外觀的整頁轉場：關掉預設的淡入淡出，改由 JS 做上下刷過 */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 2; }
@@ -578,7 +651,7 @@ details.note-properties[open] > summary .note-properties-count { opacity: 0 !imp
   position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 900;
   width: 48px; height: 48px; padding: 0; border: none; border-radius: 10px;
   color: #fff; cursor: pointer;
-  background: linear-gradient(0deg, var(--text-accent), color-mix(in srgb, var(--text-accent) 55%, #5ec8e6));
+  background: linear-gradient(0deg, var(--text-accent), var(--warm));
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
   opacity: 0; visibility: hidden; transform: translateY(16px);
   transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s, background 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
@@ -692,6 +765,42 @@ function propsArrow() {
   ind.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg>'
 }
 document.addEventListener("nav", propsArrow)
+// 標籤放到日期那一行的右邊（從文章資訊裡複製出來）；目錄一律保持展開
+function metaTags() {
+  const cm = document.querySelector(".center .content-meta")
+  if (!cm || cm.parentElement.classList.contains("meta-row")) return
+  const tags = document.querySelectorAll("details.note-properties a.tag-link")
+  if (!tags.length) return
+  const row = document.createElement("div")
+  row.className = "meta-row"
+  cm.before(row)
+  row.appendChild(cm)
+  const box = document.createElement("div")
+  box.className = "meta-tags"
+  tags.forEach((t) => {
+    const a = t.cloneNode(true)
+    a.classList.remove("note-properties-tag")
+    a.textContent = t.textContent.replace(/^#/, "")
+    box.appendChild(a)
+  })
+  row.appendChild(box)
+}
+function tocAlwaysOpen() {
+  document.querySelectorAll("aside .toc").forEach((t) => {
+    t.querySelectorAll(".collapsed").forEach((e) => e.classList.remove("collapsed"))
+    const b = t.querySelector(".toc-header")
+    if (b) { b.setAttribute("aria-expanded", "true"); b.tabIndex = -1 }
+  })
+}
+document.addEventListener("nav", metaTags)
+document.addEventListener("nav", tocAlwaysOpen)
+// 最新文章卡片：點卡片空白處也會進文章（點 tag 或其他連結時照原本的連結走）
+document.addEventListener("click", (e) => {
+  const li = e.target.closest && e.target.closest(".recent-notes li.recent-li")
+  if (!li || e.target.closest("a") || String(getSelection()).length) return
+  const a = li.querySelector("h3 a")
+  if (a) a.click()
+})
 // 用滑鼠點文章資訊、目錄的標題時不要拿到焦點（就不會出現外框，也不會反白選到數字）；鍵盤 Tab 照常可以用
 document.addEventListener("mousedown", (e) => {
   if (e.target.closest && e.target.closest("details.note-properties > summary, aside.left .toc > .toc-header")) e.preventDefault()
@@ -766,6 +875,7 @@ function homeTimeline() {
       const c = document.createElement("span")
       c.className = "tl-cat"
       c.textContent = cat.trim()
+      li.dataset.cat = cat.trim()
       first.textContent = rest.join("｜")
       body.insertBefore(c, first)
     }
