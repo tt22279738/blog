@@ -96,6 +96,64 @@ aside.left .toc ul.toc-content > li > a.in-view {
 /* 寬螢幕時，中間閱讀區往下移，讓頂端留給標題列與搜尋列，文章標題和「關係圖譜」對齊 */
 @media (min-width: 1200px) {
   .center > .page-header { margin-top: 5.5rem !important; }
+
+  /* 中間主體滿版：拿掉右側欄那一欄；有目錄的文章頁保留左邊目錄欄，其他頁面整頁都給內容 */
+  .page { max-width: none !important; }
+  #quartz-body {
+    position: relative;
+    grid-template-columns: 0 minmax(0, 1fr) !important;
+    grid-template-areas:
+      "grid-sidebar-left grid-header"
+      "grid-sidebar-left grid-center"
+      "grid-sidebar-left grid-footer" !important;
+  }
+  #quartz-body:has(aside.left .toc) { grid-template-columns: 300px minmax(0, 1fr) !important; }
+  #quartz-body:not(:has(aside.left .toc)) > aside.left { width: 320px !important; height: auto !important; }
+  #quartz-body > .center { padding: 0 clamp(3rem, 7vw, 9rem) !important; box-sizing: border-box; }
+  #quartz-body:not(:has(aside.left .toc)) > .center { padding-left: clamp(4rem, 8vw, 10rem) !important; }
+  #quartz-body > footer { padding: 0 clamp(3rem, 7vw, 9rem); }
+  #quartz-body .center .markdown-preview-view { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; width: auto !important; }
+  #quartz-body > aside.right > .flex-component { width: 320px; }
+  /* 右側欄只剩右上角的按鈕列 */
+  #quartz-body > aside.right {
+    position: absolute !important; top: 0; right: 0;
+    width: auto !important; height: auto !important; min-width: 0 !important;
+    padding: 1.5rem 2rem 0 0 !important; z-index: 50;
+  }
+}
+
+/* 關係圖譜改成右上角按鈕，點了跳出小視窗 */
+.graph-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; padding: 0; flex-shrink: 0;
+  background: none; border: none; border-radius: 8px; cursor: pointer;
+  color: var(--darkgray); transition: background-color 0.4s ease, color 0.4s ease;
+}
+.graph-btn:hover, html.graph-open .graph-btn {
+  color: var(--text-accent); background: color-mix(in srgb, var(--text-accent) 14%, transparent);
+}
+.graph-btn svg { width: 20px; height: 20px; }
+body .graph {
+  position: fixed !important; top: 4.25rem; right: 1.5rem; z-index: 990;
+  width: 380px; max-width: calc(100vw - 2rem); margin: 0 !important;
+  padding: 0.9rem 1rem 1rem; box-sizing: border-box;
+  background: var(--light); border: 1px solid var(--background-modifier-border);
+  border-radius: 14px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top right;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.25s;
+}
+html.graph-open body .graph {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+body .graph > h3 { margin: 0 0 0.6rem 0; }
+body .graph .graph-outer { height: 300px !important; }
+
+/* 反向連結移到文章最下面 */
+.center > .backlinks.backlinks-moved {
+  margin-top: 2.5rem; padding: 1rem 1.2rem; border-radius: 12px;
+  border: 1px solid var(--background-modifier-border);
+  background: color-mix(in srgb, var(--background-secondary) 60%, transparent);
 }
 
 /* ===== 整體外觀美化 ===== */
@@ -139,26 +197,83 @@ a.tag-link {
   padding: 0.12rem 0.6rem !important; border-radius: 999px !important;
   background: color-mix(in srgb, var(--text-accent) 14%, transparent) !important;
   color: var(--text-accent) !important; font-size: 0.78rem !important;
-  transition: background-color 0.2s ease;
+  transition: background-size 0.35s ease, color 0.25s ease;
 }
-a.tag-link:hover { background: color-mix(in srgb, var(--text-accent) 26%, transparent) !important; }
+/* 標籤 hover（參考按鈕特效 15）：主色從右往左填滿，文字變白 */
+a.tag-link {
+  background-image: linear-gradient(90deg, var(--text-accent), color-mix(in srgb, var(--text-accent) 60%, #5ec8e6)) !important;
+  background-repeat: no-repeat !important;
+  background-position: right center !important;
+  background-size: 0% 100% !important;
+}
+a.tag-link:hover { background-size: 100% 100% !important; color: #fff !important; }
 
-/* 首頁「最新文章」：卡片 */
+/* 首頁「最新文章」：沒有卡片框，文章之間用一條細的主色橫線分隔 */
 .recent-notes > h3 { font-size: 1.05rem; letter-spacing: 0.08em; color: var(--text-muted); }
-.recent-notes ul.recent-ul { display: grid; gap: 0.75rem; padding: 0; }
+.recent-notes ul.recent-ul { display: block; padding: 0; margin: 0.5rem 0 0 0; }
 .recent-notes li.recent-li {
   list-style: none; margin: 0 !important;
-  padding: 0.9rem 1.1rem; border-radius: 12px;
-  border: 1px solid var(--background-modifier-border);
-  background: var(--background-secondary);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  padding: 1rem 0.25rem;
+  background: transparent;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-accent) 40%, transparent);
+  position: relative;
+  transition: padding 0.3s ease, background-color 0.3s ease;
 }
-.recent-notes li.recent-li:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--text-accent) 55%, transparent);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
-}
+.recent-notes li.recent-li:first-child { border-top: 1px solid color-mix(in srgb, var(--text-accent) 40%, transparent); }
 .recent-notes li.recent-li h3 { margin: 0 0 0.2rem 0; font-size: 1.1rem; }
+
+/* hover：上下兩條亮線從左往右畫出來、底色微亮、內容右移、標題後面滑出箭頭 */
+.recent-notes li.recent-li::before, .recent-notes li.recent-li::after {
+  content: ""; position: absolute; left: 0; height: 2px; width: 0;
+  background: linear-gradient(90deg, var(--text-accent), color-mix(in srgb, var(--text-accent) 55%, #5ec8e6));
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.recent-notes li.recent-li::before { top: -1px; }
+.recent-notes li.recent-li::after { bottom: -1px; transition-delay: 0.05s; }
+.recent-notes li.recent-li:hover::before, .recent-notes li.recent-li:hover::after { width: 100%; }
+.recent-notes li.recent-li:hover {
+  padding-left: 0.9rem;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--text-accent) 9%, transparent), transparent 70%);
+}
+.recent-notes li.recent-li h3 a { transition: color 0.25s ease; }
+.recent-notes li.recent-li h3 a::after {
+  content: "→"; display: inline-block; margin-left: 0.4rem;
+  opacity: 0; transform: translateX(-8px);
+  transition: opacity 0.25s ease, transform 0.3s ease;
+}
+.recent-notes li.recent-li:hover h3 a { color: var(--text-accent); }
+.recent-notes li.recent-li:hover h3 a::after { opacity: 1; transform: translateX(0); }
+
+/* 其他 hover：右上角按鈕、抽屜裡的分類、麵包屑、網站標題 */
+aside .flex-component button, aside .flex-component .darkmode, aside .flex-component .readermode {
+  border-radius: 8px; transition: background-color 0.2s ease, transform 0.2s ease;
+}
+/* 右上角工具列：圖示之間留寬一點 */
+aside .flex-component:has(button.darkmode) { gap: 1.15rem !important; align-items: center; }
+aside .flex-component:has(button.darkmode) > :first-child { margin-right: 0.35rem; }
+/* 圖譜按鈕外框跟另外兩個圖示一樣寬，三個圖示的間距才會平均 */
+aside .flex-component .graph-btn { width: 20px; }
+/* 右上角圖示按鈕 hover：不加底色，只讓圖示變成主色 */
+aside .flex-component button:hover, aside .flex-component .darkmode:hover, aside .flex-component .readermode:hover,
+.graph-btn:hover, html.graph-open .graph-btn { background: none !important; }
+aside .flex-component .readermode:hover svg { fill: var(--text-accent); }
+aside .flex-component .readermode svg { transition: fill 0.4s ease; }
+.search > .search-button { transition: border-color 0.2s ease, background-color 0.2s ease; }
+.search > .search-button:hover { border-color: var(--text-accent) !important; }
+.ham-btn { border-radius: 6px; }
+.ham-btn:hover span { background-color: var(--text-accent); }
+.explorer-content li > a, .explorer-content .folder-container a, .explorer-content button.folder-button {
+  border-radius: 6px; transition: color 0.2s ease, background-color 0.2s ease, padding 0.2s ease;
+}
+.explorer-content li > a:hover, .explorer-content .folder-container:hover a {
+  color: var(--text-accent) !important;
+}
+.explorer-content li > a:hover { padding-left: 0.3rem; }
+nav.breadcrumb-container a { transition: color 0.2s ease; }
+nav.breadcrumb-container a:hover { color: var(--text-accent); }
+h2.page-title > a { transition: filter 0.3s ease; }
+h2.page-title > a:hover { filter: brightness(1.25) saturate(1.2); }
 .recent-notes li.recent-li .meta { margin: 0 0 0.4rem 0; color: var(--text-faint); font-size: 0.8rem; }
 .recent-notes li.recent-li ul.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0; margin: 0; }
 .recent-notes li.recent-li ul.tags > li { list-style: none; margin: 0; }
@@ -192,6 +307,65 @@ article blockquote {
 article table { border-radius: 10px; overflow: hidden; }
 article img { border-radius: 10px; }
 article hr { border: none; height: 1px; background: var(--background-modifier-border); }
+
+/* 切換外觀按鈕：滑鼠移上去，目前的圖示順時針轉一圈，轉到一半就淡出、相反的圖示淡入（月亮 ⇄ 太陽）；移開時倒著做回來 */
+aside .flex-component button.darkmode svg, button.darkmode svg {
+  display: block !important;
+  transform-origin: 50% 50%;
+  /* 移開時：轉回去的前半段就淡回原本的圖示 */
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0s, opacity 0.35s ease 0s, fill 0.35s ease 0s !important;
+}
+aside .flex-component button.darkmode:hover svg, button.darkmode:hover svg {
+  transform: rotate(360deg);
+  /* 移上去時：轉到一半開始交叉漸變，轉完剛好換好 */
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0s, opacity 0.35s ease 0.35s, fill 0.35s ease 0.35s !important;
+}
+/* 平常：只看得到目前外觀的圖示 */
+:root[saved-theme="dark"] button.darkmode .nightIcon,
+:root:not([saved-theme="dark"]) button.darkmode .dayIcon { opacity: 1; }
+:root[saved-theme="dark"] button.darkmode .dayIcon,
+:root:not([saved-theme="dark"]) button.darkmode .nightIcon { opacity: 0; }
+/* 滑上去：轉完後換成相反的圖示，變紫色 */
+:root[saved-theme="dark"] button.darkmode:hover .nightIcon,
+:root:not([saved-theme="dark"]) button.darkmode:hover .dayIcon { opacity: 0; }
+:root[saved-theme="dark"] button.darkmode:hover .dayIcon,
+:root:not([saved-theme="dark"]) button.darkmode:hover .nightIcon { opacity: 1; fill: var(--text-accent); }
+
+/* 切換外觀的整頁轉場：關掉預設的淡入淡出，改由 JS 做上下刷過 */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+::view-transition-old(root) { z-index: 1; }
+
+/* 右下角「回到最上層」按鈕（hover 參考按鈕特效 3：漸層底消失，四邊的線依序畫出來） */
+.to-top {
+  position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 900;
+  width: 48px; height: 48px; padding: 0; border: none; border-radius: 10px;
+  color: #fff; cursor: pointer;
+  background: linear-gradient(0deg, var(--text-accent), color-mix(in srgb, var(--text-accent) 55%, #5ec8e6));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+  opacity: 0; visibility: hidden; transform: translateY(16px);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s, background 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
+}
+.to-top.show {
+  opacity: 1; visibility: visible; transform: translateY(0);
+  transition: opacity 0.3s ease, transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
+}
+.to-top > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.to-top svg { width: 22px; height: 22px; transition: transform 0.3s ease; }
+.to-top::before, .to-top::after, .to-top > span::before, .to-top > span::after {
+  content: ""; position: absolute; background: var(--text-accent); transition: all 0.3s ease;
+}
+.to-top::before { right: 0; top: 0; width: 2px; height: 0; }
+.to-top::after { right: 0; top: 0; height: 2px; width: 0; }
+.to-top > span::before { left: 0; bottom: 0; width: 2px; height: 0; }
+.to-top > span::after { left: 0; bottom: 0; height: 2px; width: 0; }
+.to-top:hover {
+  background: color-mix(in srgb, var(--light) 85%, transparent); color: var(--text-accent);
+  box-shadow: none; border-radius: 0;
+}
+.to-top:hover::before, .to-top:hover > span::before { height: 100%; }
+.to-top:hover::after, .to-top:hover > span::after { width: 100%; }
+.to-top:hover svg { transform: translateY(-3px); }
 `
 
 HamburgerMenu.afterDOMLoaded = `
@@ -254,6 +428,81 @@ function tocClean() {
   })
 }
 document.addEventListener("nav", tocClean)
+
+// 關係圖譜：右上角按鈕，點了跳出小視窗；反向連結移到文章最下面
+function graphClose() { document.documentElement.classList.remove("graph-open") }
+function graphSetup() {
+  graphClose()
+  const graph = document.querySelector(".graph")
+  const bar = document.querySelector("aside .flex-component")
+  if (graph) graph.classList.add("graph-pop")
+  if (graph && bar && !bar.querySelector(".graph-btn")) {
+    const btn = document.createElement("button")
+    btn.type = "button"
+    btn.className = "graph-btn"
+    btn.setAttribute("aria-label", "關係圖譜")
+    btn.title = "關係圖譜"
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="M6.5 6.5l3.8 3.8M17.3 7.2l-3.6 3.3M7.5 17.5l2.8-3.6M16.8 16.6l-3-2.6"/></svg>'
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation()
+      document.documentElement.classList.toggle("graph-open")
+    })
+    bar.appendChild(btn)
+  }
+  const center = document.querySelector(".center")
+  const back = document.querySelector("aside .backlinks")
+  if (center && back) { back.classList.add("backlinks-moved"); center.appendChild(back) }
+}
+document.addEventListener("nav", graphSetup)
+
+// 切換外觀的整頁轉場：亮→暗 新外觀從上往下刷過，暗→亮 從下往上刷（瀏覽器不支援就直接切換）
+let themeWipeBusy = false
+document.addEventListener("click", (e) => {
+  const btn = e.target && e.target.closest ? e.target.closest("button.darkmode") : null
+  if (!btn || themeWipeBusy || !document.startViewTransition) return
+  e.stopImmediatePropagation()
+  e.preventDefault()
+  const toDark = document.documentElement.getAttribute("saved-theme") !== "dark"
+  const t = document.startViewTransition(() => {
+    themeWipeBusy = true
+    btn.click() // 交給 Quartz 原本的切換程式
+    themeWipeBusy = false
+  })
+  t.ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: toDark ? ["inset(0 0 100% 0)", "inset(0 0 0 0)"] : ["inset(100% 0 0 0)", "inset(0 0 0 0)"] },
+      { duration: 650, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" },
+    )
+  })
+}, true)
+
+// 右下角「回到最上層」：往下捲超過 400px 才出現，點了平滑捲回頂端
+function toTopUpdate() {
+  const b = document.querySelector(".to-top")
+  if (b) b.classList.toggle("show", window.scrollY > 400)
+}
+function toTopSetup() {
+  if (!document.querySelector(".to-top")) {
+    const b = document.createElement("button")
+    b.type = "button"
+    b.className = "to-top"
+    b.setAttribute("aria-label", "回到最上層")
+    b.title = "回到最上層"
+    b.innerHTML = '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>'
+    b.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }))
+    document.body.appendChild(b)
+  }
+  toTopUpdate()
+}
+document.addEventListener("nav", toTopSetup)
+window.addEventListener("scroll", toTopUpdate, { passive: true })
+document.addEventListener("click", (e) => {
+  if (!document.documentElement.classList.contains("graph-open")) return
+  const t = e.target
+  if (t instanceof Element && (t.closest(".graph.graph-pop") || t.closest(".graph-btn"))) return
+  graphClose()
+})
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") graphClose() })
 toolbarWide.addEventListener("change", toolbarPlace)
 document.addEventListener("nav", toolbarPlace)
 window.addEventListener("resize", hamPlace)
