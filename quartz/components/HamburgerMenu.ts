@@ -708,6 +708,25 @@ ul.section-ul > li.section-li > .section > ul.tags {
 ul.section-ul > li.section-li > .section > ul.tags > li { margin: 0 !important; }
 ul.section-ul > li.section-li > .section > ul.tags a.tag-link { font-size: 0.8rem !important; padding: 0.15rem 0.5rem !important; }
 
+/* 開機畫面：每次瀏覽第一次進站跑一下終端機訊息（約 3 秒，點一下或按鍵可略過） */
+html.boot-pending body > *:not(.boot-screen) { visibility: hidden; }
+.boot-screen {
+  position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center;
+  background: var(--light); cursor: pointer; transition: opacity 0.35s ease;
+}
+.boot-screen.out { opacity: 0; pointer-events: none; }
+.boot-screen pre {
+  margin: 0; padding: 0; background: none !important; border: none !important; box-shadow: none !important;
+  font-family: "IBM Plex Mono", "Microsoft JhengHei", monospace; font-size: 15px; line-height: 1.8;
+  color: var(--darkgray); white-space: pre; min-width: min(30rem, 90vw);
+}
+.boot-screen .ok { color: var(--secondary); font-weight: 700; }
+.boot-screen .hi { color: var(--secondary); font-weight: 700; }
+.boot-screen .cur { display: inline-block; width: 0.6em; height: 1.1em; vertical-align: -0.2em; background: var(--secondary); animation: boot-blink 0.8s steps(1) infinite; }
+.boot-screen .skip { position: absolute; bottom: 1.5rem; font-size: 12px; color: var(--gray); font-family: "IBM Plex Mono", monospace; }
+@keyframes boot-blink { 50% { opacity: 0; } }
+@media (max-width: 600px) { .boot-screen pre { font-size: 13px; } }
+
 /* 切換外觀的整頁轉場：關掉預設的淡入淡出，改由 JS 做上下刷過 */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 2; }
@@ -745,6 +764,16 @@ ul.section-ul > li.section-li > .section > ul.tags a.tag-link { font-size: 0.8re
 .to-top:hover svg { transform: translateY(-3px); }
 `
 
+
+// 開機畫面：還沒跑過、而且沒開「減少動態效果」才跑；先把頁面藏起來，避免閃一下
+HamburgerMenu.beforeDOMLoaded = `
+try {
+  if (!sessionStorage.getItem("booted") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("boot-pending")
+    setTimeout(() => document.documentElement.classList.remove("boot-pending"), 4000)
+  }
+} catch (e) {}
+`
 HamburgerMenu.afterDOMLoaded = `
 function hamClose() { document.documentElement.classList.remove("ham-open") }
 // 依漢堡按鈕的位置決定抽屜內容的起點，讓清單排在 X 下方
@@ -883,6 +912,58 @@ function codeRainSetup() {
   document.addEventListener("nav", () => { if (!box.isConnected) document.body.appendChild(box) })
 }
 codeRainSetup()
+function bootScreen() {
+  const html = document.documentElement
+  if (!html.classList.contains("boot-pending")) return
+  try { sessionStorage.setItem("booted", "1") } catch (e) {}
+  const box = document.createElement("div")
+  box.className = "boot-screen"
+  box.setAttribute("aria-hidden", "true")
+  const pre = document.createElement("pre")
+  const skip = document.createElement("div")
+  skip.className = "skip"
+  skip.textContent = "click / 按任意鍵略過"
+  box.append(pre, skip)
+  document.body.appendChild(box)
+  html.classList.remove("boot-pending")
+  const notes = document.querySelectorAll(".explorer a.nav-file-title").length
+  const lines = [
+    ["OK", "Booting study-blog kernel v5"],
+    ["OK", "Checking network interfaces (eth0, lo)"],
+    ["OK", "Acquiring IP via DHCP ... 192.168.2.86/24"],
+    ["OK", "Resolving tt22279738.github.io"],
+    ["OK", "Mounting /content"],
+    ["OK", "Loading notes" + (notes ? " (" + notes + ")" : "")],
+    ["OK", "Indexing tags"],
+    ["OK", "Linking wiki graph"],
+    ["OK", "Starting Wireshark capture ... skipped"],
+    ["OK", "Applying terminal-green theme"],
+    ["OK", "Spawning code rain"],
+  ]
+  let i = 0, done = false
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])
+  const render = (last) => {
+    pre.innerHTML = lines.slice(0, i).map((l) => '[ <span class="ok">' + l[0] + "</span> ] " + esc(l[1])).join("\\n") +
+      (last ? '\\n\\n<span class="hi">&gt; welcome to 網工班學習歷程</span> ' : "\\n") + '<span class="cur"></span>'
+  }
+  const finish = () => {
+    if (done) return
+    done = true
+    box.classList.add("out")
+    setTimeout(() => box.remove(), 400)
+    document.removeEventListener("keydown", finish)
+  }
+  box.addEventListener("click", finish)
+  document.addEventListener("keydown", finish)
+  render(false)
+  const tick = setInterval(() => {
+    if (done) return clearInterval(tick)
+    i++
+    render(i >= lines.length)
+    if (i >= lines.length) { clearInterval(tick); setTimeout(finish, 900) }
+  }, 220)
+}
+bootScreen()
 // 標籤放到日期那一行的右邊（從文章資訊裡複製出來）；目錄一律保持展開
 function metaTags() {
   const cm = document.querySelector(".center .content-meta")
