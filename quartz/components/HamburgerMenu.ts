@@ -1059,9 +1059,10 @@ function themeImages() {
   const light = document.documentElement.getAttribute("saved-theme") !== "dark"
   for (const img of document.querySelectorAll("article img")) {
     const src = img.getAttribute("src") || ""
-    if (!src.includes("docker-overview")) continue
-    const dark = src.replace("docker-overview-light.png", "docker-overview.png")
-    const want = light ? dark.replace("docker-overview.png", "docker-overview-light.png") : dark
+    const name = ["docker-overview", "docker-cicd"].find((k) => src.includes(k + ".png") || src.includes(k + "-light.png"))
+    if (!name) continue
+    const dark = src.replace(name + "-light.png", name + ".png")
+    const want = light ? dark.replace(name + ".png", name + "-light.png") : dark
     if (src !== want) img.setAttribute("src", want)
   }
 }
@@ -1201,6 +1202,7 @@ const explorerShort = {
   "2026-12-16 團隊協作與合併衝突": [9, "團隊協作與衝突"],
   "2026-12-17 Git 多人協作與 Docker 應用封裝": [10, "多人協作與 Docker"],
   "2026-12-17 Docker 容器指令實作": [11, "Docker 指令實作"],
+  "2026-12-17 用 GitHub Actions 自動推上 Docker Hub": [12, "Actions 自動推 Docker Hub"],
   "部落格架設觀念整理": [1, "觀念整理"],
   "Introduction": [1, "Introduction"],
   "OSI": [2, "OSI"],

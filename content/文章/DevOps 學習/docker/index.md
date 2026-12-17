@@ -7,3 +7,4 @@ DevOps 課程中 Git 多人協作與 Docker 應用封裝的筆記。
 
 1. [[2026-12-17 Git 多人協作與 Docker 應用封裝|Git 多人協作與 Docker 應用封裝]]：課堂白板整理，從本地開發、PR 審查到 CI/CD
 2. [[2026-12-17 Docker 容器指令實作|Docker 容器指令實作]]：照講義 1-1 到 4-2 實作的指令，以及踩到的錯誤與解法
+3. [[2026-12-17 用 GitHub Actions 自動推上 Docker Hub|用 GitHub Actions 自動推上 Docker Hub]]：push 之後自動測試、建置、推上 Docker Hub，再到主機 pull 下來跑
