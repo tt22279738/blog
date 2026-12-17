@@ -5,6 +5,8 @@ date: 2026-12-14
 
 ## 2026-12-17
 
+- Docker 總覽圖加上白底版（docker-overview-light.png），切換成淺色外觀時自動換圖。
+
 - 修正漢堡選單：頁面往下捲後打開選單，漢堡會被捲到畫面外（捲動鎖定改成只鎖 html，不鎖 body）。
 
 - [[2026-12-17 Docker 容器指令實作|Docker 容器指令實作]] 最上面加上自己畫的 Docker 九個動作總覽圖（docker-overview.png）。

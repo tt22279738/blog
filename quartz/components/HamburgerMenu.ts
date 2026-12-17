@@ -1054,6 +1054,19 @@ function terminalSearch() {
   inp.placeholder = "要找的關鍵字..."
 }
 document.addEventListener("nav", terminalSearch)
+// 有淺色版的圖（檔名後面加 -light），切換外觀時跟著換
+function themeImages() {
+  const light = document.documentElement.getAttribute("saved-theme") !== "dark"
+  for (const img of document.querySelectorAll("article img")) {
+    const src = img.getAttribute("src") || ""
+    if (!src.includes("docker-overview")) continue
+    const dark = src.replace("docker-overview-light.png", "docker-overview.png")
+    const want = light ? dark.replace("docker-overview.png", "docker-overview-light.png") : dark
+    if (src !== want) img.setAttribute("src", want)
+  }
+}
+document.addEventListener("nav", themeImages)
+new MutationObserver(themeImages).observe(document.documentElement, { attributes: true, attributeFilter: ["saved-theme"] })
 bootScreen()
 // 標籤放到日期那一行的右邊（從文章資訊裡複製出來）；目錄一律保持展開
 function metaTags() {
