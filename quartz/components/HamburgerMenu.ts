@@ -52,7 +52,7 @@ html.ham-open .explorer > .explorer-content {
   transform: translateX(0) !important; visibility: visible !important;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
-html.ham-open, html.ham-open body { overflow: hidden; }
+html.ham-open { overflow: hidden; }
 
 /* header 往上移到頂：原本左側欄與標題上方各留了 6rem 空白 */
 aside.left { padding-top: 1.5rem !important; }
