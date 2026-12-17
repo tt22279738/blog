@@ -5,6 +5,8 @@ date: 2026-12-14
 
 ## 2026-12-17
 
+- [[2026-12-17 Docker 容器指令實作|Docker 容器指令實作]] 最上面加上自己畫的 Docker 九個動作總覽圖（docker-overview.png）。
+
 - 發布 Tiffany 在 Obsidian 修改的 [[2026-12-17 Docker 容器指令實作|Docker 容器指令實作]]（錯誤表刪掉三列）。
 
 - 新增 DevOps 筆記兩篇（主題四）：[[2026-12-17 Git 多人協作與 Docker 應用封裝|Git 多人協作與 Docker 應用封裝]]（課堂白板整理，對照原始照片修正）、[[2026-12-17 Docker 容器指令實作|Docker 容器指令實作]]（講義 1-1 到 4-2 實作與錯誤整理），標籤：DevOps、Git、CI-CD、Docker；學習歷程加上 12/17。
