@@ -773,6 +773,15 @@ h1.article-title .tw-cursor {
 .search-prompt .result-card.focus .card-title::before { content: "> "; color: var(--secondary); font-weight: 700; }
 .search-prompt .highlight { background: color-mix(in srgb, var(--secondary) 28%, transparent) !important; color: inherit !important; border-radius: 2px; }
 
+/* 圖片點開放大 */
+article img { cursor: zoom-in; }
+.img-zoom { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; overflow: auto; background: color-mix(in srgb, var(--light) 96%, transparent); backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.2s; cursor: zoom-out; }
+.img-zoom.show { opacity: 1; }
+.img-zoom img { max-width: 96vw; max-height: 90vh; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.45); cursor: zoom-in; }
+.img-zoom.full { align-items: flex-start; justify-content: flex-start; }
+.img-zoom.full img { max-width: none; max-height: none; width: min(2600px, 220vw); margin: 2rem; cursor: zoom-out; }
+.img-zoom .zoom-hint { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); font-family: "IBM Plex Mono", "Microsoft JhengHei", sans-serif; font-size: 0.8rem; color: var(--darkgray); background: var(--light); border: 1px solid var(--lightgray); border-radius: 999px; padding: 0.25rem 0.8rem; pointer-events: none; }
+.img-zoom .zoom-close { position: fixed; top: 0.8rem; right: 1rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--lightgray); background: var(--light); color: var(--dark); font-size: 1.3rem; cursor: pointer; }
 /* 切換外觀的整頁轉場：關掉預設的淡入淡出，改由 JS 做上下刷過 */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 2; }
@@ -1068,6 +1077,36 @@ function themeImages() {
 }
 document.addEventListener("nav", themeImages)
 new MutationObserver(themeImages).observe(document.documentElement, { attributes: true, attributeFilter: ["saved-theme"] })
+// 圖片點開放大：點一下看整張，再點圖片放到原尺寸可拖動捲動，點背景、X 或按 Esc 關閉
+function imgZoomClose() {
+  const z = document.querySelector(".img-zoom")
+  if (!z) return
+  z.classList.remove("show")
+  document.documentElement.style.overflow = ""
+  setTimeout(() => z.remove(), 200)
+}
+function imgZoomOpen(src, alt) {
+  imgZoomClose()
+  const z = document.createElement("div")
+  z.className = "img-zoom"
+  z.innerHTML = '<button type="button" class="zoom-close" aria-label="關閉">×</button><img><span class="zoom-hint">點圖片放大／縮回・點背景或按 Esc 關閉</span>'
+  const img = z.querySelector("img")
+  img.src = src
+  img.alt = alt || ""
+  img.addEventListener("click", (e) => { e.stopPropagation(); z.classList.toggle("full") })
+  z.addEventListener("click", imgZoomClose)
+  document.body.appendChild(z)
+  document.documentElement.style.overflow = "hidden"
+  requestAnimationFrame(() => z.classList.add("show"))
+}
+document.addEventListener("click", (e) => {
+  const img = e.target.closest && e.target.closest("article img")
+  if (!img || img.closest("a")) return
+  e.preventDefault()
+  imgZoomOpen(img.currentSrc || img.src, img.alt)
+})
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") imgZoomClose() })
+document.addEventListener("nav", imgZoomClose)
 bootScreen()
 // 標籤放到日期那一行的右邊（從文章資訊裡複製出來）；目錄一律保持展開
 function metaTags() {
