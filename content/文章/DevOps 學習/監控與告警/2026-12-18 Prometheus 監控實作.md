@@ -5,10 +5,10 @@ tags:
   - DevOps
   - 監控
   - Docker
-description: 在 Codespaces 照講義做完動作 01～29：compose 開 nginx、用 stub_status 和 exporter 把數字翻成 Prometheus 格式、Prometheus 每 5 秒抓一次、PromQL 查詢與圖表、寫兩條告警規則看 Inactive → Pending → Firing，以及一路踩到的坑。
+description: 在 Codespaces 照講義做完：compose 開 nginx、用 stub_status 和 exporter 把數字翻成 Prometheus 格式、Prometheus 每 5 秒抓一次、PromQL 查詢與圖表、寫兩條告警規則看 Inactive → Pending → Firing，以及一路踩到的坑。
 ---
 
-講義《雲端必備技能：服務監控的主流路線 Prometheus 指令講義》，在 Codespaces 的 `cxcxc-monitoring-lab` 做動作 01～29。觀念先看 [[2026-12-18 Prometheus 介紹|Prometheus 介紹]]。
+講義《雲端必備技能：服務監控的主流路線 Prometheus 指令講義》，在 Codespaces 的 `cxcxc-monitoring-lab` 實作。觀念先看 [[2026-12-18 Prometheus 介紹|Prometheus 介紹]]。
 
 ```mermaid
 flowchart LR
@@ -33,7 +33,7 @@ cxcxc-monitoring-lab/
     └── alert-rules.yml
 ```
 
-## 1-1 先把網站開起來（動作 01～04）
+## 1-1 先把網站開起來
 
 ```yaml
 services:
@@ -53,7 +53,7 @@ docker compose ps
 curl localhost:8080
 ```
 
-## 1-2 讓 nginx 交出數字，再請翻譯（動作 05～10）
+## 1-2 讓 nginx 交出數字，再請翻譯
 
 ### nginx 開一個只給內部看的狀態頁
 
@@ -108,9 +108,11 @@ curl localhost:9113/metrics | grep nginx_
 | `nginx_http_requests_total` | 14 | 開機到現在總共幾個請求，只會一直加 |
 | `nginx_connections_active` | 5 | 現在有幾個連線 |
 
+![[prometheus-9113-metrics.png|9113/metrics 的輸出，可以看到 nginx_up 和 nginx_http_requests_total 的數字]]
+
 重新整理幾次，`requests_total` 會一直變大，因為 **exporter 每讀一次 stub_status 也算一個請求**。
 
-## 2-1 讓 Prometheus 開始抓（動作 11～14）
+## 2-1 讓 Prometheus 開始抓
 
 `prometheus/prometheus.yml`：
 
@@ -143,7 +145,9 @@ docker compose up -d
 
 打開 9090 → **Status → Target health**：`cxcxc-web` 1/1 up，Endpoint `http://cxcxc-exporter:9113/metrics`，State **UP**。
 
-## 2-2 查詢與圖表（動作 15～19）
+![[prometheus-target-health.png|Target health：cxcxc-web 1/1 up]]
+
+## 2-2 查詢與圖表
 
 在 **Query** 頁輸入：
 
@@ -157,7 +161,9 @@ docker compose up -d
 - 累計值要用 `rate()` 換成「速度」才看得出變化，就像看車子的時速而不是總里程。
 - 切到 **Graph**、範圍 15m，去 8080 重新整理幾次，曲線升到約 0.31。
 
-## 3-1 告警：網站掛掉（動作 20～24）
+![[prometheus-rate-graph-refresh.png|rate 平常停在 0.2，重新整理 8080 後往上升]]
+
+## 3-1 告警：網站掛掉
 
 `prometheus/alert-rules.yml`：
 
@@ -169,7 +175,7 @@ groups:
         expr: nginx_up == 0        # 條件：exporter 讀不到 nginx
         for: 30s                   # 持續 30 秒才算數，避免抖一下就誤報
         annotations:
-          summary: cxcxc-web 網站停止回應
+          summary: cxcxc-web 網站沒有回應
 ```
 
 `prometheus.yml` 加上：
@@ -183,7 +189,11 @@ rule_files:
 docker compose restart cxcxc-prometheus   # 設定是掛進去的，重開就會重讀
 ```
 
-**Alerts** 頁看到 `INACTIVE (1)`。接著：
+**Alerts** 頁看到 `INACTIVE (1)`：
+
+![[prometheus-alerts-inactive.png|Alerts 頁：CxcxcWebDown 規則 INACTIVE (1)]]
+
+接著：
 
 ```bash
 docker compose stop cxcxc-web      # 網站停掉
@@ -197,7 +207,7 @@ docker compose start cxcxc-web     # 開回來
 
 回到 **Inactive**。
 
-## 3-2 告警：流量暴衝（動作 25～29）
+## 3-2 告警：流量暴衝
 
 `alert-rules.yml` 的 rules 底下加第二條：
 
@@ -218,6 +228,8 @@ while true; do curl -s -o /dev/null localhost:8080; done   # 不停打網站
 - Graph 上的曲線 07:49 開始衝高、07:50 到頂（講義實測每秒約 115～127 個請求）。
 - `CxcxcTrafficSpike` → **Pending** → **Firing**。
 - `Ctrl+C` 停掉迴圈，約一分鐘後 `rate` 降回來（因為是算過去 1 分鐘的平均），回到 **Inactive**。
+
+![[prometheus-rate-graph-spike.png|製造流量時 rate 的曲線：07:49 開始衝高、07:50 到頂，停止後一分鐘內降回]]
 
 收工：
 

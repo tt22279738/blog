@@ -5,6 +5,8 @@ date: 2026-12-14
 
 ## 2026-12-18
 
+- [[2026-12-18 Prometheus 監控實作|Prometheus 監控實作]]：拿掉講義動作編號，加入 5 張 Prometheus 截圖。
+
 - 新增 [[2026-12-18 Prometheus 監控實作|Prometheus 監控實作]]（監控與告警），標籤：DevOps、監控、Docker；和 Prometheus 介紹互連。
 
 - 新增分類「監控與告警」與 [[2026-12-18 Prometheus 介紹|Prometheus 介紹]]，標籤：DevOps、監控；課程總覽「接下來」加上連結。
