@@ -5,6 +5,8 @@ date: 2026-12-14
 
 ## 2026-12-18
 
+- 首頁「學習歷程」的 DevOps 九行合併成一行，連到課程總覽和三個分類頁。
+
 - [[2026-12-18 Prometheus 監控實作|Prometheus 監控實作]]：拿掉講義動作編號，加入 5 張 Prometheus 截圖。
 
 - 新增 [[2026-12-18 Prometheus 監控實作|Prometheus 監控實作]]（監控與告警），標籤：DevOps、監控、Docker；和 Prometheus 介紹互連。
