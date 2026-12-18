@@ -1262,6 +1262,7 @@ const explorerShort = {
   "2026-12-17 Docker 總結：專案從建立到容器運行": [13, "Docker 總結"],
   "2026-12-17 Docker 程式檔逐行解說": [14, "程式檔逐行解說"],
   "2026-12-18 Dockerfile 與 compose 語法": [15, "Dockerfile 與 compose"],
+  "2026-12-18 Prometheus 介紹": [1, "Prometheus 介紹"],
   "部落格架設觀念整理": [1, "觀念整理"],
   "Introduction": [1, "Introduction"],
   "OSI": [2, "OSI"],

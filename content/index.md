@@ -19,3 +19,4 @@ date: 2026-12-14
 - **12/17** DevOps 主題四｜Git 多人協作與 Docker：拉映像檔、Dockerfile、推上 Docker Hub、compose：[[2026-12-17 Git 多人協作與 Docker 應用封裝|多人協作與 Docker]]、[[2026-12-17 Docker 容器指令實作|Docker 容器指令實作]]、[[2026-12-17 用 GitHub Actions 自動推上 Docker Hub|自動推上 Docker Hub]]、[[2026-12-17 Docker 總結：專案從建立到容器運行|Docker 總結]]、[[2026-12-17 Docker 程式檔逐行解說|程式檔逐行解說]]
 - **12/18** DevOps 主題四｜單元五：從零寫 Dockerfile、compose 讓多個服務互相找到對方：[[2026-12-18 Dockerfile 與 compose 語法|Dockerfile 與 compose 語法]]
 - **12/18** DevOps 總覽｜從第一堂到現在串成七個階段，每階段的比喻、指令和踩過的坑：[[2026-12-18 DevOps 課程總覽|DevOps 課程總覽]]
+- **12/18** DevOps 主題五｜監控與告警：用 Prometheus 比客訴先一步知道網站出事：[[2026-12-18 Prometheus 介紹|Prometheus 介紹]]
