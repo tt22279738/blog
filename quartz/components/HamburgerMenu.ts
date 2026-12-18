@@ -1123,31 +1123,6 @@ document.addEventListener("click", (e) => {
 })
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") imgZoomClose() })
 document.addEventListener("nav", imgZoomClose)
-// 網站標題 hover：先變成亂碼，再一個字一個字解碼回原本的標題
-function titleScramble(a) {
-  if (a.dataset.scrambling) return
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-  const text = a.dataset.title || a.textContent
-  a.dataset.title = text
-  a.dataset.scrambling = "1"
-  const chars = "０１＄＃＜＞／＊＋＝アイウエオカキクケコサシスセソ"  // 全形字元，寬度跟中文一樣，標題不會跳動
-  const start = performance.now()
-  const per = 70
-  function frame(now) {
-    const done = Math.floor((now - start - 120) / per)
-    let out = ""
-    for (let i = 0; i < text.length; i++) out += i < done ? text[i] : chars[Math.floor(Math.random() * chars.length)]
-    a.textContent = out
-    if (done < text.length) requestAnimationFrame(frame)
-    else { a.textContent = text; delete a.dataset.scrambling }
-  }
-  requestAnimationFrame(frame)
-}
-document.addEventListener("mouseover", (e) => {
-  const a = e.target.closest && e.target.closest("h2.page-title > a")
-  if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return
-  titleScramble(a)
-})
 bootScreen()
 // 標籤放到日期那一行的右邊（從文章資訊裡複製出來）；目錄一律保持展開
 function metaTags() {
@@ -1284,6 +1259,7 @@ const explorerShort = {
   "2026-12-17 Docker 容器指令實作": [11, "Docker 指令實作"],
   "2026-12-17 用 GitHub Actions 自動推上 Docker Hub": [12, "Actions 自動推 Docker Hub"],
   "2026-12-17 Docker 總結：專案從建立到容器運行": [13, "Docker 總結"],
+  "2026-12-17 Docker 程式檔逐行解說": [14, "程式檔逐行解說"],
   "部落格架設觀念整理": [1, "觀念整理"],
   "Introduction": [1, "Introduction"],
   "OSI": [2, "OSI"],
