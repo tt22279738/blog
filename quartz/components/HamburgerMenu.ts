@@ -1246,6 +1246,7 @@ function homeTimeline() {
 }
 // 漢堡裡的目錄：用短標題、照學習順序排，子資料夾放最後；滑上去會顯示完整標題
 const explorerShort = {
+  "2026-12-18 DevOps 課程總覽": [0, "課程總覽"],
   "2026-12-14 用 Obsidian + Quartz + GitHub Pages 架部落格": [1, "架部落格的框架"],
   "2026-12-14 Git 使用指令與概念": [2, "Git 指令與概念"],
   "2026-12-16 本機版控與安全撤回": [3, "本機版控與撤回"],
@@ -1260,6 +1261,7 @@ const explorerShort = {
   "2026-12-17 用 GitHub Actions 自動推上 Docker Hub": [12, "Actions 自動推 Docker Hub"],
   "2026-12-17 Docker 總結：專案從建立到容器運行": [13, "Docker 總結"],
   "2026-12-17 Docker 程式檔逐行解說": [14, "程式檔逐行解說"],
+  "2026-12-18 Dockerfile 與 compose 語法": [15, "Dockerfile 與 compose"],
   "部落格架設觀念整理": [1, "觀念整理"],
   "Introduction": [1, "Introduction"],
   "OSI": [2, "OSI"],
