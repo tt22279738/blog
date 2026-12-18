@@ -5,6 +5,9 @@ date: 2026-12-14
 
 ## 2026-12-17
 
+- 新增 [[2026-12-17 Docker 總結：專案從建立到容器運行|Docker 總結：專案從建立到容器運行]]（Docker 分類），附自己畫的五階段圖（深色＋淺色），標籤：DevOps、Docker、CI-CD。
+- 網站標題加上 hover 效果（亂碼解碼、綠光、閃爍游標）和按下效果。
+
 - 新增圖片點開放大：點圖填滿畫面，再點看原尺寸，點背景、× 或 Esc 關閉。
 
 - 新增 [[2026-12-17 用 GitHub Actions 自動推上 Docker Hub|用 GitHub Actions 自動推上 Docker Hub]]（Docker 分類），附自己畫的流程圖（深色＋淺色），標籤：DevOps、Docker、CI-CD；加進 Docker 分類頁、DevOps 主題四、學習歷程 12/17。

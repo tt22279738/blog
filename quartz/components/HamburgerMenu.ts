@@ -278,8 +278,6 @@ aside .flex-component .readermode svg { transition: fill 0.4s ease; }
 .explorer-content li > a:hover { padding-left: 0.3rem; }
 nav.breadcrumb-container a { transition: color 0.2s ease; }
 nav.breadcrumb-container a:hover { color: var(--text-accent); }
-h2.page-title > a { transition: filter 0.3s ease; }
-h2.page-title > a:hover { filter: brightness(1.25) saturate(1.2); }
 .recent-notes li.recent-li .meta { margin: 0 0 0.4rem 0; color: var(--text-faint); font-size: 0.8rem; }
 .recent-notes li.recent-li ul.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0; margin: 0; }
 .recent-notes li.recent-li ul.tags > li { list-style: none; margin: 0; }
@@ -782,6 +780,24 @@ article img { cursor: zoom-in; }
 .img-zoom.full img { max-width: none; max-height: none; width: min(2600px, 220vw); margin: 2rem; cursor: zoom-out; }
 .img-zoom .zoom-hint { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); font-family: "IBM Plex Mono", "Microsoft JhengHei", sans-serif; font-size: 0.8rem; color: var(--darkgray); background: var(--light); border: 1px solid var(--lightgray); border-radius: 999px; padding: 0.25rem 0.8rem; pointer-events: none; }
 .img-zoom .zoom-close { position: fixed; top: 0.8rem; right: 1rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--lightgray); background: var(--light); color: var(--dark); font-size: 1.3rem; cursor: pointer; }
+/* 網站標題 hover：漸層流動＋游標閃爍；按下：像按鍵一樣往下壓並閃一下 */
+h2.page-title > a {
+  background-size: 200% 100% !important;
+  background-position: 0% 50%;
+  transition: background-position 0.6s ease, filter 0.25s ease, transform 0.12s ease;
+  display: inline-block;
+}
+h2.page-title > a::after {
+  content: ""; display: inline-block; width: 0.5em; height: 0.95em; margin-left: 0.18em;
+  vertical-align: -0.1em; background: var(--secondary); opacity: 0; border-radius: 1px;
+}
+h2.page-title > a:hover { background-position: 100% 50%; filter: brightness(1.2) drop-shadow(0 0 8px color-mix(in srgb, var(--secondary) 55%, transparent)) !important; }
+h2.page-title > a:hover::after { animation: title-cursor 1s steps(1) infinite; }
+h2.page-title > a:active { transform: translateY(2px) scale(0.97); filter: brightness(1.6) drop-shadow(0 0 16px color-mix(in srgb, var(--secondary) 85%, transparent)) !important; transition-duration: 0.05s; }
+h2.page-title > a:active::after { opacity: 1; animation: none; }
+h2.page-title > a:focus-visible { outline: 1px dashed var(--secondary); outline-offset: 4px; }
+@keyframes title-cursor { 0% { opacity: 1; } 50% { opacity: 0; } }
+@media (hover: none) { h2.page-title > a:hover::after { animation: none; } }
 /* 切換外觀的整頁轉場：關掉預設的淡入淡出，改由 JS 做上下刷過 */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 2; }
@@ -1068,7 +1084,7 @@ function themeImages() {
   const light = document.documentElement.getAttribute("saved-theme") !== "dark"
   for (const img of document.querySelectorAll("article img")) {
     const src = img.getAttribute("src") || ""
-    const name = ["docker-overview", "docker-cicd"].find((k) => src.includes(k + ".png") || src.includes(k + "-light.png"))
+    const name = ["docker-overview", "docker-cicd", "docker-journey"].find((k) => src.includes(k + ".png") || src.includes(k + "-light.png"))
     if (!name) continue
     const dark = src.replace(name + "-light.png", name + ".png")
     const want = light ? dark.replace(name + ".png", name + "-light.png") : dark
@@ -1107,6 +1123,31 @@ document.addEventListener("click", (e) => {
 })
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") imgZoomClose() })
 document.addEventListener("nav", imgZoomClose)
+// 網站標題 hover：先變成亂碼，再一個字一個字解碼回原本的標題
+function titleScramble(a) {
+  if (a.dataset.scrambling) return
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  const text = a.dataset.title || a.textContent
+  a.dataset.title = text
+  a.dataset.scrambling = "1"
+  const chars = "０１＄＃＜＞／＊＋＝アイウエオカキクケコサシスセソ"  // 全形字元，寬度跟中文一樣，標題不會跳動
+  const start = performance.now()
+  const per = 70
+  function frame(now) {
+    const done = Math.floor((now - start - 120) / per)
+    let out = ""
+    for (let i = 0; i < text.length; i++) out += i < done ? text[i] : chars[Math.floor(Math.random() * chars.length)]
+    a.textContent = out
+    if (done < text.length) requestAnimationFrame(frame)
+    else { a.textContent = text; delete a.dataset.scrambling }
+  }
+  requestAnimationFrame(frame)
+}
+document.addEventListener("mouseover", (e) => {
+  const a = e.target.closest && e.target.closest("h2.page-title > a")
+  if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return
+  titleScramble(a)
+})
 bootScreen()
 // 標籤放到日期那一行的右邊（從文章資訊裡複製出來）；目錄一律保持展開
 function metaTags() {
@@ -1242,6 +1283,7 @@ const explorerShort = {
   "2026-12-17 Git 多人協作與 Docker 應用封裝": [10, "多人協作與 Docker"],
   "2026-12-17 Docker 容器指令實作": [11, "Docker 指令實作"],
   "2026-12-17 用 GitHub Actions 自動推上 Docker Hub": [12, "Actions 自動推 Docker Hub"],
+  "2026-12-17 Docker 總結：專案從建立到容器運行": [13, "Docker 總結"],
   "部落格架設觀念整理": [1, "觀念整理"],
   "Introduction": [1, "Introduction"],
   "OSI": [2, "OSI"],
