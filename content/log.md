@@ -5,6 +5,8 @@ date: 2026-12-14
 
 ## 2026-12-18
 
+- 新增 [[2026-12-18 Prometheus 監控實作|Prometheus 監控實作]]（監控與告警），標籤：DevOps、監控、Docker；和 Prometheus 介紹互連。
+
 - 新增分類「監控與告警」與 [[2026-12-18 Prometheus 介紹|Prometheus 介紹]]，標籤：DevOps、監控；課程總覽「接下來」加上連結。
 
 - 新增 [[2026-12-18 Dockerfile 與 compose 語法|Dockerfile 與 compose 語法]]（Docker 分類，單元五），標籤：DevOps、Docker。

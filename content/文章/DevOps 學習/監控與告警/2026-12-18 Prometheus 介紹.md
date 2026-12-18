@@ -90,4 +90,5 @@ checker 是「有人一直問：你還活著嗎？」，Prometheus 是「有人�
 ## 延伸閱讀
 
 - [[2026-12-18 Dockerfile 與 compose 語法|Dockerfile 與 compose 語法]]：5-3 用服務名字互找、checker 的 200 → 000
+- [[2026-12-18 Prometheus 監控實作|Prometheus 監控實作]]：照講義一步一步做出來
 - [[2026-12-18 DevOps 課程總覽|DevOps 課程總覽]]
