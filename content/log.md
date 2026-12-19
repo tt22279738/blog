@@ -3,6 +3,17 @@ title: 整理紀錄
 date: 2026-12-14
 ---
 
+## 2026-12-19
+
+- 首頁學習歷程加上 11/2–6 Linux Base、11/9–12 Shell Script 兩行；選單裡 Linux 分類依上課日期移到資安網路技術前面。
+- 漢堡目錄樣式：層級引導線改淡綠色、資料夾標題粗體、文章前加小圓點、目前所在頁面亮綠色標示、最下方的整理紀錄與關於我用分隔線隔開；分類預設全部收合（只留「文章」展開）；Linux 筆記標題前的編號拿掉。
+- Shell Script：放上 Tiffany 的作業，依單元分成 2-1、2-2、3-1、3-2 四篇共 12 題，每題整理成題目、思路、程式、執行結果，程式碼只做小修（鞋碼找不到的判斷、成績單變數大小寫與 shebang、學生輸入折行、BMI 輸出文字、密碼產生器補 shebang）；3-1-14 截圖裡的身分證字號已遮住。標籤：Linux、Linux/Shell。
+
+- Shell Script：依 6 份講義整理成 6 篇主題筆記（bash 與操作環境、輸入輸出與引號、變數與陣列、判斷與迴圈、函式與參數、常用指令與排程），Shell Script 分類頁列出全部，選單照上課順序排。標籤：Linux、Linux/Shell。
+
+- Linux Base：依 19 份講義整理成 14 篇主題筆記（簡介與環境、終端機與基本指令、轉向與管線、vim 與網路設定、套件安裝、四種權限、帳號與群組、磁碟與 LVM、開機與 systemd、日誌與程序、PAM 與 Shell、網路工具、排程與同步、SSH／時間同步／NFS），Linux Base 分類頁列出全部，選單照上課順序排。標籤：Linux，加上 Linux/基礎、Linux/網路、Linux/套件、Linux/權限、Linux/帳號、Linux/磁碟、Linux/系統、Linux/服務。
+- 新增分類「Linux」，底下有 Linux Base、Shell Script、Linux Server、Kali Linux 四個子分類。
+
 ## 2026-12-18
 
 - 首頁「學習歷程」的 DevOps 九行合併成一行，連到課程總覽和三個分類頁。

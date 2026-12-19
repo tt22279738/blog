@@ -639,6 +639,34 @@ aside.left .toc { background: none !important; border: none !important; padding:
 html body .explorer .explorer-content .folder-outer, html body .explorer .explorer-content .folder-outer:not(.open) { display: grid !important; }
 html body .explorer .explorer-content .folder-outer > ul { opacity: 1; transition: opacity 0.25s ease, transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
 html body .explorer .explorer-content .folder-outer:not(.open) > ul { opacity: 0; transform: translateY(-6px); }
+/* 漢堡目錄樣式：層級用淡綠色引導線、資料夾粗體、文章前加小圓點、目前所在頁面亮起來、最下面的頁面用分隔線隔開 */
+.explorer-content ul.nav-folder-children {
+  border-left: 1px solid color-mix(in srgb, var(--text-accent) 22%, transparent) !important;
+  margin-left: 0.45rem !important; padding-left: 0.5rem !important;
+}
+.explorer-content .nav-folder-title .folder-icon { color: var(--text-accent) !important; opacity: 0.7; }
+.explorer-content .nav-folder-title .folder-title { font-weight: 600 !important; letter-spacing: 0.02em; }
+.explorer-content .explorer-ul > li.nav-folder > .nav-folder-title .folder-title { font-size: 1rem !important; }
+.explorer-content li.nav-folder { margin-top: 0.1rem; }
+.explorer-content a.nav-file-title {
+  display: flex !important; align-items: center !important; font-size: 0.9rem !important;
+  padding: 0.22rem 0.45rem !important; color: color-mix(in srgb, var(--darkgray) 80%, var(--gray)) !important;
+}
+.explorer-content a.nav-file-title::before {
+  content: ""; flex: none; width: 5px; height: 5px; margin-right: 0.55rem; border-radius: 50%;
+  background: currentColor; opacity: 0.35; transition: opacity 0.2s ease, box-shadow 0.2s ease;
+}
+.explorer-content a.nav-file-title:hover { padding-left: 0.7rem !important; color: var(--text-accent) !important; }
+.explorer-content a.nav-file-title:hover::before { opacity: 0.9; }
+.explorer-content a.nav-file-title.ham-current {
+  color: var(--text-accent) !important; font-weight: 600;
+  background-color: color-mix(in srgb, var(--text-accent) 12%, transparent) !important;
+}
+.explorer-content a.nav-file-title.ham-current::before { opacity: 1; box-shadow: 0 0 6px var(--text-accent); }
+.explorer-content .nav-folder-title.ham-current .folder-title { color: var(--text-accent) !important; }
+.explorer-content .explorer-ul > li.nav-folder + li.nav-file {
+  margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--lightgray);
+}
 /* ===== 手機、平板排版 ===== */
 @media (max-width: 800px) {
   /* 右上角工具列：搜尋只留放大鏡，圖示間距縮小，全部擠得進一行 */
@@ -1264,6 +1292,30 @@ const explorerShort = {
   "2026-12-18 Dockerfile 與 compose 語法": [15, "Dockerfile 與 compose"],
   "2026-12-18 Prometheus 介紹": [1, "Prometheus 介紹"],
   "2026-12-18 Prometheus 監控實作": [2, "Prometheus 實作"],
+  "2026-12-19 Linux 簡介與環境準備": [1, "簡介與環境"],
+  "2026-12-19 終端機、目錄結構與基本指令": [2, "終端機與基本指令"],
+  "2026-12-19 文字處理、轉向與管線": [3, "轉向與管線"],
+  "2026-12-19 vim 與網路設定": [4, "vim 與網路設定"],
+  "2026-12-19 套件安裝與更新": [5, "套件安裝"],
+  "2026-12-19 Linux 四種權限": [6, "四種權限"],
+  "2026-12-19 帳號、群組與身分切換": [7, "帳號與群組"],
+  "2026-12-19 磁碟、檔案系統、掛載與 LVM": [8, "磁碟與 LVM"],
+  "2026-12-19 開機流程與 systemd": [9, "開機與 systemd"],
+  "2026-12-19 系統查詢、日誌與程序管理": [10, "日誌與程序"],
+  "2026-12-19 PAM、Shell、別名與連結": [11, "PAM 與 Shell"],
+  "2026-12-19 網路工具": [12, "網路工具"],
+  "2026-12-19 排程與資料同步": [13, "排程與同步"],
+  "2026-12-19 SSH、時間同步與 NFS": [14, "SSH、時間與 NFS"],
+  "2026-12-19 認識 bash 與操作環境": [1, "bash 與操作環境"],
+  "2026-12-19 輸入輸出、引號與第一支 Script": [2, "輸入輸出與引號"],
+  "2026-12-19 變數的操作與陣列": [3, "變數與陣列"],
+  "2026-12-19 條件判斷與迴圈": [4, "判斷與迴圈"],
+  "2026-12-19 函式與參數傳遞": [5, "函式與參數"],
+  "2026-12-19 常用指令與排程應用": [6, "常用指令與排程"],
+  "2026-12-19 Shell Script 作業 2-1": [7, "作業 2-1"],
+  "2026-12-19 Shell Script 作業 2-2": [8, "作業 2-2"],
+  "2026-12-19 Shell Script 作業 3-1": [9, "作業 3-1"],
+  "2026-12-19 Shell Script 作業 3-2": [10, "作業 3-2"],
   "部落格架設觀念整理": [1, "觀念整理"],
   "Introduction": [1, "Introduction"],
   "OSI": [2, "OSI"],
@@ -1289,8 +1341,13 @@ const explorerShort = {
 const folderOrder = {
   "網路概論": 1, // 10/2
   "網路封包分析實務": 2, // 10/8
-  "資安網路技術": 3, // 12/7
-  "DevOps 學習": 4, // 12/14
+  "Linux": 3, // 11/2
+  "資安網路技術": 4, // 12/7
+  "DevOps 學習": 5, // 12/14
+  "Linux Base": 1,
+  "Shell Script": 2,
+  "Linux Server": 3,
+  "Kali Linux": 4,
 }
 // HackMD 的 ++底線++ 語法 Quartz 不認得，顯示時換成底線（不改原本的 md 檔）
 function hackmdUnderline() {
@@ -1317,6 +1374,25 @@ function hackmdUnderline() {
   })
 }
 function explorerTidy() {
+  // 漢堡目錄預設全部收合（只留最上層「文章」展開），點了才打開；每次換頁重新收合
+  document.querySelectorAll(".explorer-content .folder-outer").forEach((outer) => {
+    if (outer.dataset.hamInit) return
+    outer.dataset.hamInit = "1"
+    const box = outer.previousElementSibling
+    const top = box && box.getAttribute("data-path") === "文章"
+    if (top) return
+    outer.classList.remove("open")
+    if (box) {
+      box.parentElement?.classList.add("is-collapsed")
+      box.querySelector(".folder-icon")?.classList.add("is-collapsed")
+    }
+  })
+  const here = decodeURI(location.pathname).replace(/\\/$/, "").toLowerCase()
+  document.querySelectorAll(".explorer-content a.nav-file-title, .explorer-content .nav-folder-title").forEach((el) => {
+    const a = el.matches("a") ? el : el.querySelector("a.folder-button")
+    const p = a ? decodeURI(new URL(a.href, location.href).pathname).replace(/\\/$/, "").toLowerCase() : ""
+    el.classList.toggle("ham-current", !!p && p === here)
+  })
   const root = document.querySelector(".explorer-content")
   if (!root) return
   const lists = new Set()
